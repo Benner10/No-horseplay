@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>No Horseplay</title>
-<meta name="claude:search" content="No Horseplay is a stick figure laser-sword duel on a Scottish Highlands hilltop, played on a phone with taps, swipes and holds and no buttons. Tap or swipe to jump about, hold your finger still for battle stance, then swipe ahead to stab or across to slash, saw side to side to slash back and forth, pull back to guard, read the circle under your rival to knock its swing aside, and fill your crit bar to run your rival through. Take a life to heal. Build a deck of your champion’s moves and spells like Bomb, Arrows, Snare, Gust and Blink, win gold and trophies, and spend them in the shop on new champions and cards. A brawler in the spirit of Gang Beasts and Clash Royale, against the computer or a friend online.">
+<meta name="claude:search" content="No Horseplay is a stick figure laser-sword duel on a Scottish Highlands hilltop, played on a phone with your thumb on a circle at the bottom of the screen. Drag it to walk, tap to jump, hold it still for battle stance, then swipe toward the front to stab or a side to slash, saw side to side to slash back and forth, and pull back to guard. When a blow is coming, the part of your circle to swipe toward lights up pink, so you can knock their swing aside or parry it, then fill your crit bar to run your rival through. Take a life to heal. Over the circle sit two of your champion’s powers and two abilities like Bomb, Arrows, Snare, Gust and Blink, each on its own recharge: tap one to use it on your rival, or drag it onto the hill to aim it. Win gold and trophies, and spend them in the shop on new champions and abilities. A brawler in the spirit of Gang Beasts, against the computer or a friend online.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
@@ -101,7 +101,7 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
 .own{font:700 15px/1 var(--font);opacity:.6;padding:0 6px}
 .sale{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sale .item{flex-direction:column;gap:6px;padding:12px 6px 10px;text-align:center}
-.sale canvas{display:block;width:62px;height:76px}
+.sale canvas{display:block;width:64px;height:64px;border-radius:50%}
 .sale b{font-size:17px}
 /* Deck */
 .els{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -116,10 +116,12 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
 .moves li+li{margin-top:4px}
 .moves b{font-weight:800}
 .tip{font-size:15px;line-height:1.35;opacity:.85}
-.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 8px;margin-top:10px}
-.card{position:relative;aspect-ratio:54/66;border-radius:9px;transition:transform .12s}
-.card canvas{display:block;width:100%;height:100%}
-.card[aria-pressed=true]{transform:translateY(-5px);box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--gorse)}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;margin-top:10px}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;padding:4px 0;transition:transform .12s}
+.card canvas{display:block;width:min(100%,64px);aspect-ratio:1;border-radius:50%}
+.card .nm{font-size:13px;font-weight:800;line-height:1.1;text-align:center}
+.card[aria-pressed=true]{transform:translateY(-5px)}
+.card[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--deep),0 0 0 6px var(--gorse)}
 .card.locked canvas{filter:grayscale(.75) brightness(.72)}
 .card .tag{top:-8px;right:-6px}
 .lockic{width:14px;height:14px;margin:0 2px}
@@ -207,7 +209,7 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
   <symbol id="i-chest" viewBox="0 0 66 58"><path d="M5 26h56v26a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#B0763A" stroke="#0E1A13" stroke-width="3.5" stroke-linejoin="round"/><path d="M5 26V18A13 13 0 0 1 18 5h30a13 13 0 0 1 13 13v8z" fill="#C98A4B" stroke="#0E1A13" stroke-width="3.5" stroke-linejoin="round"/>
     <path d="M5 26h56" stroke="#0E1A13" stroke-width="3.5"/><path d="M14 5.5v49M52 5.5v49" stroke="#7A4A1E" stroke-width="5"/><rect x="26" y="20" width="14" height="16" rx="3" fill="#F7B500" stroke="#0E1A13" stroke-width="3"/><circle cx="33" cy="27" r="2.5" fill="#0E1A13"/></symbol>
 </svg>
-<canvas id="cv" aria-label="The battle. Tap to jump, swipe to jump that way, drag to walk. Hold still for battle stance, then swipe to swing or pull back to guard. Drag a card up from the bar at the bottom to play it."></canvas>
+<canvas id="cv" aria-label="The battle. On the circle at the bottom: tap to jump, swipe to jump that way, drag to walk. Hold still for battle stance, then swipe to swing or pull back to guard. Tap a power or ability over the circle to use it, or drag it onto the hill to aim it."></canvas>
 
 <div class="ov hub" id="menu">
   <header class="bar">
@@ -226,7 +228,7 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
         <p class="msg" id="shopMsg" aria-live="polite" tabindex="-1"></p>
         <h3>Champions</h3>
         <div class="buys" id="buyChamps"></div>
-        <h3>Cards</h3>
+        <h3>Abilities</h3>
         <div class="buys sale" id="buyCards"></div>
       </div>
     </section>
@@ -253,11 +255,11 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
       <div class="col">
         <h2 id="deckH">Deck</h2>
         <div class="els" id="els" role="group" aria-label="Champion"></div>
-        <h3>Your deck</h3>
-        <p class="tip">Your champion has a slot of its own. The first four cards start in your hand, and the fifth comes next. Tap two cards to swap them.</p>
+        <h3>Your set</h3>
+        <p class="tip">Two of your champion's powers and two abilities, in the order they sit over your circle in a battle. Tap one, then another of the same kind, to swap them.</p>
         <div class="row" id="cards"></div>
-        <p class="cardTxt" id="cardTxt" aria-live="polite">Tap a card to see what it does.</p>
-        <h3>More cards</h3>
+        <p class="cardTxt" id="cardTxt" aria-live="polite">Tap a power or ability to see what it does.</p>
+        <h3>The rest</h3>
         <div class="row" id="coll"></div>
         <h3 id="aboutH">About Storm</h3>
         <ul class="moves" id="elMoves"></ul>
@@ -294,47 +296,50 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
     <h3>The goal</h3>
     <p>A laser-sword fight on a hilltop, champion against champion, and no clock. Each side's champion has three lives. Knock the other champion off the edge, or out of health, and they lose one. Last one standing wins.</p>
     <h3>Healing</h3>
-    <p>There's no healing card. Take one of their lives and your champion's health comes all the way back. Knock out one of the Chieftain's clan and you get a quarter of it back.</p>
-    <h3>Cards</h3>
-    <p>Your deck is your champion and five cards. Your champion's card has a slot of its own at the left of the bar. You don't play it: your champion comes onto the hill by itself, and comes back by itself a few seconds after it falls (the card counts down). The first four cards sit beside it, with the fifth waiting next. Cards cost purple Mana, which refills over time. Drag a card up onto the hill to play it:</p>
+    <p>There's no healing. Take one of their lives and your champion's health comes all the way back. Knock out one of the Chieftain's clan and you get a quarter of it back.</p>
+    <h3>Powers and abilities</h3>
+    <p>Your champion comes onto the hill by itself, and comes back by itself a few seconds after it falls (your circle counts down). Over your circle sit four buttons: two of your champion's powers on the left, two abilities on the right. Each one recharges on its own after you use it.</p>
     <ul>
-      <li>Your champion climbs out anywhere in your half.</li>
-      <li>Move cards make your champion do its moves, so they only work while it's on the hill.</li>
-      <li>Spells land where you drop them. Bomb and Arrows hurt. Snare roots them for a moment, Gust throws them off their feet (and off the edge, if they're near it), and Blink moves your champion there in a flash.</li>
+      <li>Tap one to use it on whoever you're fighting.</li>
+      <li>Or drag it up onto the hill and let go to aim it there.</li>
+      <li>Powers only work while your champion is on the hill.</li>
+      <li>Abilities: Bomb and Arrows hurt. Snare roots them for a moment, Gust throws them off their feet (and off the edge, if they're near it), and Blink takes your champion there in a flash.</li>
     </ul>
-    <p>Build your deck on the Deck page: tap two cards to swap them.</p>
+    <p>Pick your set on the Deck page: tap one, then another of the same kind, to swap them.</p>
     <h3>Champions</h3>
-    <p>Pick yours on the Deck page. Five fight with an element: Storm (lightning), Blaze (fire), Venom (poison), Frost (ice) and Quake (ground). Their move cards:</p>
+    <p>Pick yours on the Deck page. Five fight with an element: Storm (lightning), Blaze (fire), Venom (poison), Frost (ice) and Quake (ground). Each has three powers, and you bring two:</p>
     <ul>
-      <li>Blast cards hit everyone round your champion.</li>
-      <li>Strike cards land where you drop them.</li>
-      <li>Power-up cards make your champion stronger for a few seconds.</li>
+      <li>A blast hits everyone round your champion.</li>
+      <li>A strike lands on whoever you're fighting, or where you drag it.</li>
+      <li>A power-up makes your champion stronger for a few seconds.</li>
     </ul>
-    <p>The Chieftain fights with its clan instead. Its move cards call in archers, a bomber and clansmen, who climb out beside it and fight on their own, up to three at a time. They go down easily, and knocking one out doesn't cost a life. They slowly lose health, and get it back each time the Chieftain lands a hit, so the Chieftain has to fight too. When the Chieftain falls, its clan goes with it.</p>
+    <p>The Chieftain fights with its clan instead. Its powers call in archers, a bomber and clansmen, who climb out beside it and fight on their own, up to three at a time. They go down easily, and knocking one out doesn't cost a life. They slowly lose health, and get it back each time the Chieftain lands a hit, so the Chieftain has to fight too. When the Chieftain falls, its clan goes with it.</p>
     <h3>Gold and trophies</h3>
     <p>Battles win you gold, and more on Hard. Lose and you still get a little. Wins earn trophies and losses cost some. Spend gold in the Shop, where a free chest of gold is waiting every four hours.</p>
     <h3>Fighting</h3>
+    <p>You fight with your thumb on the circle at the bottom of the screen. It's the same circle as the one under your champion, in four parts turned the way your champion faces: front, back, and a side each side.</p>
     <dl>
       <dt>Tap</dt><dd>Jump. Tap again in the air for a second jump, with a flip.</dd>
       <dt>Swipe</dt><dd>Jump that way. In the air, swipe to move about.</dd>
-      <dt>Drag</dt><dd>Walk.</dd>
-      <dt>Hold</dt><dd>Battle stance: put your finger down and keep it there for a moment. The edge of the screen glows in your sword's colour. Keep your finger down for the rest.</dd>
-      <dt>Your circle</dt><dd>The circle under your champion has four parts, turned the way it faces: front, back, and a side each side. In battle stance, the part your finger is heading for lights up, and when you swing, the part your swing goes to.</dd>
-      <dt>Swipe ahead</dt><dd>Stab, lighting the front: a lunge that drives them back. Ahead is the way your champion faces, which is toward whoever it's fighting once they're close.</dd>
-      <dt>Swipe to the side</dt><dd>Slash that way, lighting that side. Saw your finger from side to side, without lifting it, and the blade goes back and forth with it, up to three swings in a row before you settle. A swing carries you in to whoever is close. Pull back as it follows through and you're straight onto guard.</dd>
-      <dt>Pull back</dt><dd>Guard, lighting the back. Draw your finger back, away from the way you face, and keep it there. Your champion turns to meet whoever is attacking and puts its blade in the way, and the glow turns cream. Every blow you block wears your guard down, and if it wears through you're left dazed. Your blade bats arrows, fireballs, poison, ice and bombs aside too, and holds off a blast in front of you. Move your finger ahead or across again and you're straight back to swinging.</dd>
+      <dt>Drag</dt><dd>Walk that way.</dd>
+      <dt>Hold</dt><dd>Battle stance: put your thumb on the circle and keep it still for a moment. Both sides of the screen glow gold. Keep your thumb down for the rest. In battle stance, the part your thumb is heading for lights up, and when you swing, the part your swing goes to.</dd>
+      <dt>Swipe toward the front</dt><dd>Stab: a lunge that drives them back. The front is the way your champion faces, which is toward whoever it's fighting once they're close.</dd>
+      <dt>Swipe toward a side</dt><dd>Slash that way. Saw your thumb from side to side, without lifting it, and the blade goes back and forth with it, up to three swings in a row before you settle. A swing carries you in to whoever is close. Pull back as it follows through and you're straight onto guard.</dd>
+      <dt>Pull back</dt><dd>Guard, lighting the back. Draw your thumb toward the back of the circle and keep it there. Your champion turns to meet whoever is attacking and puts its blade in the way, and the sides of the screen glow white. Every blow you block wears your guard down, and if it wears through you're left dazed. Your blade bats arrows, fireballs, poison, ice and bombs aside too, and holds off a blast in front of you. Move your thumb ahead or across again and you're straight back to swinging.</dd>
       <dt>Drag slowly</dt><dd>Edge that way, still in battle stance.</dd>
+      <dt>Tap a fighter</dt><dd>On the hill, tap one of your fighters to drive it.</dd>
     </dl>
     <h3>Reading a fight</h3>
     <dl>
-      <dt>Their circle</dt><dd>When an enemy swings at you, its circle shows up under it, with the part its swing is coming from lit red, and a red arc closing in on it. The blow lands as the arc reaches the circle. Watch its laser sword too: it's drawn back, and burns brighter, as the strike winds up.</dd>
-      <dt>A side lights up</dt><dd>A cut across. Slash the same way, as the arc closes: swipe toward the side of your screen its lit part is on. Your blade catches theirs and pushes it on aside: they're dazed and wide open, so go for the kill. Slash the other way and the blades just meet in a shower of sparks, and you both bounce apart. Pulling back only blocks a cut across.</dd>
-      <dt>The front lights up</dt><dd>A stab, or a cut straight up or down. Pull back as the arc closes to parry it: your blade knocks theirs aside and they're left dazed. Pull back earlier and you simply block it.</dd>
+      <dt>Pink on your circle</dt><dd>A blow is coming at you. Both your circles, the one under your champion and the one under your thumb, light up pink on the part to swipe toward to stop it, with a pink arc closing in on it. The blow lands as the arc reaches the circle. In battle stance, the side of the screen to swing toward glows pink too (both sides: pull back).</dd>
+      <dt>Their circle</dt><dd>The enemy's circle shows up under it too, with the part its swing is coming from lit red, and a red arc closing in. Watch its laser sword: it's drawn back, and burns brighter, as the strike winds up.</dd>
+      <dt>Pink on a side</dt><dd>A cut across. Slash toward the pink side as the arc closes: your blade catches theirs and pushes it on aside. They're dazed and wide open, so go for the kill. Slash the other way and the blades just meet in a shower of sparks, and you both bounce apart. Pulling back only blocks a cut across.</dd>
+      <dt>Pink at the back</dt><dd>A stab, or a cut straight up or down. Pull back as the arc closes to parry it: your blade knocks theirs aside and they're left dazed. Pull back earlier and you simply block it.</dd>
       <dt>Swipe as the arc closes</dt><dd>Without holding first: dodge. You jump clear and they're left dazed.</dd>
       <dt>Swing after a parry or a dodge</dt><dd>After a parry, or knocking their swing aside, a riposte: a lunging stab. After a dodge, a dashing rising cut. Neither can be blocked or parried.</dd>
     </dl>
     <h3>Grabs</h3>
-    <p>Hold beside someone who is down or frozen to grab them, then swipe to throw them before they wriggle free.</p>
+    <p>Hold the circle still beside someone who is down or frozen to grab them, then swipe to throw them before they wriggle free.</p>
     <h3>The crit bar</h3>
     <p>Under each side's lives is its champion's crit bar, in three parts. A big blow that lands (a stab, an overhead or rising cut, a riposte) fills a part. A quick cut across fills an eighth, and a parry or a dodge a sixth. Take a blow, or have yours blocked, parried or dodged, and it drains.</p>
     <p>Three big blows in a row fill it: the bar flashes and the sword blazes. The next sword blow that lands is a crit, and how you swung decides which:</p>
@@ -351,7 +356,6 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
     <ul id="fins"></ul>
     <h3>Good to know</h3>
     <ul>
-      <li>Lose your champion and you get 2 Mana back.</li>
       <li>A riposte or a rising cut after a dodge can't be blocked or parried. Get out of the way.</li>
       <li>A block only covers your front. Let them get behind you and their blows get through.</li>
       <li>Swing the same way over and over and the other side starts to read it.</li>
@@ -386,12 +390,12 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b
 const rng = s => () => (s = (s*1664525 + 1013904223) >>> 0)/4294967296;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PH = .95, SP = Math.sin(PH), CP = Math.cos(PH);              // camera pitch: looking down the whole field from behind your end
-const ZONE = 110, WIN = 3, COST = 4, EMAX = 10, CAP = 4, REGEN = 2.2, WALK = 200, DLEN = 172, HOLD = 2, START = 2, IDLE = 3, PICK = 34, MATCH = 120, LINE = 180, REFUND = 2;      // ...; how far past the middle computer fighters push
-// zone depth, points to win, energy per fighter, most energy, most fighters per team, seconds per energy, walking speed, a jump plus room to land, seconds to stand in their zone,
-// energy at the start of a round, seconds your pick waits for you before carrying on, how close a tap must be to pick a fighter (px)
+const ZONE = 110, WIN = 3, WALK = 200, DLEN = 172, HOLD = 2, IDLE = 3, PICK = 34, MATCH = 120, LINE = 180;      // ...; how far past the middle computer fighters push
+// zone depth, points to win, walking speed, a jump plus room to land, seconds to stand in their zone,
+// seconds your pick waits for you before carrying on, how close a tap must be to pick a fighter (px)
 let W = 1, H = 1, dpr = 1, fl = 600, U = 1, BAR = 84, TOP = 54, T = 0, mode = 'menu', watch = false, AR, ai = 0, skill = .3, stop = 0, slow = 1, slowT = 0, shake = 0, flash = 0,
     over = null, splash = null, fin = null, round = null, sum = null, sel = null, rsel = null, switched = false, moves = 0, nope = 0, nopeSlot = 0, toast = null, clock = 0, kos = 0, goals = 0, fightT = 0, alpha = 1, nid = 0;
-const score = [0, 0], energy = [0, 0], leadT = [0, 0];             // points, summoning energy and the computer bench's timer, per team
+const score = [0, 0], leadT = [0, 0];                              // points and the computer bench's timer, per team
 
 // ---------- sound: one tiny synth ----------
 let AC, NZ;
@@ -887,7 +891,7 @@ function die(f) {                                                    // off the 
   if (f.vic) drop(f); if (f.skew) unpin(f);
   if (f.holder) { const h = f.holder; if (h.skew === f) h.skew = null; h.vic = f.holder = null; if (h.state === 'hold') h.state = 'free'; }
   f.state = 'dead'; if (ours(f)) shake = Math.max(shake, 12);
-  if (f.rose && !over && !f.summ) { scored(1 - f.team, f); energy[f.team] = Math.min(EMAX, energy[f.team] + REFUND); }      // a champion off or out is 3 points to the other side, and a little mana back for yours (a summon: neither)
+  if (f.rose && !over && !f.summ) scored(1 - f.team, f);           // a champion off or out is 3 points to the other side (a summon: nothing)
   if (f.rose && !over && (!f.summ || T - f.hitBy < 2)) mend(heroOf(1 - f.team), f.summ ? .25 : 1);      // a kill heals: taking a champion's life, all of it; knocking out one of the Chieftain's clan, a quarter
   if (!f.cut) puff(clamp(f.x, -AR.hw - 200, AR.hw + 200), Math.max(f.y, AR.kill), clamp(f.z, -AR.hd - 200, AR.hd + 200), 26, f.col, 700, 600, .8);      // (cut to pieces: the pieces are what's left)
   snd(260, .5, .35, 'sawtooth', 36, 1400);
@@ -961,37 +965,39 @@ const KINDS = {                                                      // hp: heal
   bomber:   {hp: 35,  spd: .9,   dmg: .7,   mass: 1,   lw: 1,   shot: 'bomb',  range: 270, reload: 3},
   clansman: {hp: 40,  spd: 1.05, dmg: .5,   mass: .85, lw: .85}
 };
-const CARDS = {
-  hero:     {name: 'Hero',     cost: 3, type: 'troop', kind: 'brawler', one: true, hero: true},      // your champion: named and coloured for the one you picked
-  m0:       {name: 'Blast',    cost: 4, type: 'move', k: 0},     // your champion's moves: named, described and drawn from ELS
-  m1:       {name: 'Strike',   cost: 3, type: 'move', k: 1},
-  m2:       {name: 'Power-up', cost: 2, type: 'move', k: 2},
-  bomb:     {name: 'Bomb',     cost: 3, type: 'spell', r: 85,  txt: 'A bomb drops out of the sky where you aim it. The blast knocks down everyone of theirs near it.'},      // spells: anyone can bring them. r: how wide they land
-  arrows:   {name: 'Arrows',   cost: 3, type: 'spell', r: 120, txt: 'Arrows rain down over a wide patch. They sting, and never stop anyone.'},
-  snare:    {name: 'Snare',    cost: 2, type: 'spell', r: 80,  price: 0, txt: 'Roots everyone of theirs where it lands for a moment, guard down.'},      // price: gold, in the shop
-  gust:     {name: 'Gust',     cost: 3, type: 'spell', r: 110, price: 0, txt: 'A blast of wind throws everyone of theirs off their feet, away from where it lands. Near the edge, off they go.'},
-  blink:    {name: 'Blink',    cost: 2, type: 'spell', r: 34,  price: 0, txt: 'Your champion vanishes and appears where you drop the card.'}
+const CARDS = {                                                       // cd: seconds to recharge after each use
+  m0:       {name: 'Blast',    cd: 22, type: 'move', k: 0},       // your champion's powers: named, described and drawn from ELS
+  m1:       {name: 'Strike',   cd: 16, type: 'move', k: 1},
+  m2:       {name: 'Power-up', cd: 18, type: 'move', k: 2},
+  bomb:     {name: 'Bomb',     cd: 18, type: 'spell', r: 85,  txt: 'A bomb drops out of the sky on them. The blast knocks down everyone of theirs near it.'},      // abilities: anyone can bring them. r: how wide they land
+  arrows:   {name: 'Arrows',   cd: 15, type: 'spell', r: 120, txt: 'Arrows rain down over a wide patch. They sting, and never stop anyone.'},
+  snare:    {name: 'Snare',    cd: 14, type: 'spell', r: 80,  price: 0, txt: 'Roots everyone of theirs where it lands for a moment, guard down.'},      // price: gold, in the shop
+  gust:     {name: 'Gust',     cd: 18, type: 'spell', r: 110, price: 0, txt: 'A blast of wind throws everyone of theirs off their feet, away from where it lands. Near the edge, off they go.'},
+  blink:    {name: 'Blink',    cd: 10, type: 'spell', r: 34,  price: 0, txt: 'Your champion vanishes and appears right by them (or wherever you drag it).'}
 };
-const DECK = 5, SPELLS = Object.keys(CARDS).filter(id => CARDS[id].type === 'spell');      // a deck: your champion, which has a slot of its own, and five cards. The first four start in your hand
-const hands = [null, null], shots = [], bolts = [], mvT = [0, 0];   // mvT: when the computer will next play a move card
-const cpuDeck = () => ['m0', 'm1', 'm2', ...[...SPELLS].sort(() => R() - .5).slice(0, 2)].sort(() => R() - .5);      // the computer: its champion's moves and two spells, shuffled
+const POWERS = ['m0', 'm1', 'm2'], SPELLS = Object.keys(CARDS).filter(id => CARDS[id].type === 'spell');      // your set: two of your champion's three powers, then two abilities
+const hands = [null, null], shots = [], bolts = [], mvT = [0, 0];   // mvT: when the computer will next use one
+const shuf = a => [...a].sort(() => R() - .5), cpuSet = () => [...shuf(POWERS).slice(0, 2), ...shuf(SPELLS).slice(0, 2)];      // the computer: two powers and two abilities, at random
 const power = f => f.K.dmg*(f.champ ? 1.25 : 1)*(f.rage > 0 ? 1.3 : 1)*(f.buff && f.buff.e === 1 ? 1.5 : 1);      // Ignite: Blaze hits harder
 const pace = f => f.K.spd*(f.rage > 0 ? 1.25 : 1)*(f.psn > 0 ? .6 : 1)*(!f.buff ? 1 : f.buff.e === 0 ? 1.4 : f.buff.e === 4 ? .85 : 1);      // poison slows; Surge speeds Storm up, Stone slows Quake down
-const room = (t, C) => F.filter(f => f.team === t && f.state !== 'dead' && !f.ko).length < CAP && !(C.hero && heroOf(t));
-const okDeck = d => Array.isArray(d) && d.length === DECK && new Set(d).size === DECK && d.every(id => CARDS[id] && !CARDS[id].hero);
-function deal(t, cards) {                                            // a fresh hand: the champion in its own slot, the first four cards beside it, the fifth next
-  hands[t] = {d: ['hero', ...(okDeck(cards) ? cards : cpuDeck())], lock: true, hand: [0, 1, 2, 3, 4], queue: [5]};
-}
-// Play the card in a hand slot. Your champion climbs out at x in your zone; spells and strikes land at (x, z). Returns why not, if it can't be played.
+const okSet = d => Array.isArray(d) && d.length === 4 && new Set(d).size === 4 && d.slice(0, 2).every(id => POWERS.includes(id)) && d.slice(2).every(id => SPELLS.includes(id));
+function deal(t, set) { const d = okSet(set) ? [...set] : cpuSet(); hands[t] = {d, cd: d.map(id => CARDS[id].cd*.4)}; }      // a fresh hand: your set, each part charged, ready a few seconds in
+// Use the power or ability in a hand slot, landing at (x, z) (a blast or power-up goes off round your champion wherever it is). Returns why not, if it can't be used.
 function play(t, slot, x, z) {
-  const H = hands[t], id = H.d[H.hand[slot]], C = CARDS[id];
+  const H = hands[t], id = H.d[slot], C = CARDS[id];
   if (round) return 'Next round';
-  if (energy[t] < C.cost) return 'Not enough mana';
-  if (C.type === 'troop') { if (!room(t, C)) return 'Your ' + ELS[champEl[t]].name + ' is already out'; crown(summon(t, x, C.kind, z), t); }      // (your champion comes back by itself, so nobody plays its card but the tests: see rise)
-  else if (C.type === 'move') { const why = moveBlock(t); if (why) return why; useMove(heroOf(t), C.k, x, z); }
+  if (H.cd[slot] > 0) return C.type === 'move' ? ELS[champEl[t]].moves[C.k] + ' is recharging' : C.name + ' is recharging';
+  if (C.type === 'move') { const why = moveBlock(t); if (why) return why; useMove(heroOf(t), C.k, x, z); }
   else { const why = spell(t, id, x, z); if (why) return why; }
-  energy[t] -= C.cost; if (!(H.lock && !slot)) { H.queue.push(H.hand[slot]); H.hand[slot] = H.queue.shift(); }      // a locked card stays put
-  return '';
+  H.cd[slot] = C.cd; return '';
+}
+function autoAim(t, id) {                                            // a tapped power or ability lands by itself: on whoever your champion is fighting (or their champion), a little ahead of where they're going.
+  const h = heroOf(t), theirs = F.filter(f => f.team !== t && live(f)), e = (h && nearest(h, theirs)) || theirs.find(o => o.champ) || theirs[0];      // A gust lands just this side of them, so they fly away from you; a blink takes you to just short of them
+  if (!e) { const a = h ? facing(h) : t ? PI : 0, x = h ? h.x : 0, z = h ? h.z : home(t); return [x + Math.sin(a)*160, z + Math.cos(a)*160]; }
+  const fx = h ? h.x : 0, fz = h ? h.z : home(t), d = hyp(e.x - fx, e.z - fz) || 1, ux = (e.x - fx)/d, uz = (e.z - fz)/d;
+  if (id === 'gust') return [e.x - ux*50, e.z - uz*50];
+  if (id === 'blink') return d > 110 ? [e.x - ux*70, e.z - uz*70] : [e.x + ux*60, e.z + uz*60];      // close already: round behind them
+  const k = id === 'bomb' || id === 'arrows' ? .5 : .2; return [e.x + e.vx*k, e.z + e.vz*k];
 }
 const crown = (n, t) => { n.el = champEl[t]; n.ec = ELS[n.el].col; n.champ = true; if (n.el === 4) n.hp = 115; return n; };      // a side's champion, in its element's colours. Quake: built like a rock
 const rise = t => crown(summon(t, 0, 'brawler'), t);                 // a side's champion comes back by itself, in the middle of its own zone (see step)
@@ -1060,41 +1066,36 @@ function stepShots() {
   }
   for (let i = bolts.length; i--;) if ((bolts[i].t += DT) > .3) bolts.splice(i, 1);
 }
-// The computer's bench: of the cards it can pay for, play the one that does most good right now.
+// The computer's bench: of its powers and abilities that are ready, use the one that does most good right now.
 function lead(t) {
-  if (round || (leadT[t] -= DT) > 0) return;
-  const s = t || watch || mode !== 'fight' ? skill : .5, dir = t ? -1 : 1, H = hands[t], full = energy[t] >= EMAX - .5,
-        theirs = F.filter(f => f.team !== t && live(f));
+  if (round || (leadT[t] -= DT) > 0 || T < mvT[t]) return;      // (a breather after each one: the sword fight comes first)
+  const s = t || watch || mode !== 'fight' ? skill : .5, H = hands[t], theirs = F.filter(f => f.team !== t && live(f));
   leadT[t] = .35 + R()*(1.3 - s);
-  let th = null; for (const e of theirs) if (e.z*dir < -AR.hd*.2 && (!th || e.z*dir < th.z*dir)) th = e;      // someone closing on our zone
   let best = null;
-  H.hand.forEach((k, slot) => {
-    const id = H.d[k], C = CARDS[id]; if (energy[t] < C.cost || C.hero) return;      // (its champion comes back by itself)
+  H.d.forEach((id, slot) => {
+    const C = CARDS[id]; if (H.cd[slot] > 0) return;
     let p = null;
-    if (C.type === 'move') {                                    // its champion's moves: a blast into a crowd, a strike at someone in range, a power-up mid-fight; the Chieftain calls its clan
-      const h = heroOf(t); if (!h || moveBlock(t) || T < mvT[t]) return;
+    if (C.type === 'move') {                                    // its champion's powers: a blast into a crowd, a strike at someone in range, a power-up mid-fight; the Chieftain calls its clan
+      const h = heroOf(t); if (!h || moveBlock(t)) return;
       const close = theirs.filter(o => gap(h, o) < 140 && Math.abs(o.y - h.y) < 90).length, e = nearest(h, theirs);
       if (h.el === 5) { if (e) p = {v: 2.2 + (C.k === 0 ? .4 : 0)}; }
       else if (C.k === 0 && close >= (h.el === 2 ? 1 : 2)) p = {v: 2 + close};
       else if (C.k === 1 && e && gap(h, e) < 420) p = {v: 2.5, x: e.x, z: e.z};
       else if (C.k === 2 && close && !h.buff) p = {v: 2.2};
-      else if (full && (C.k === 0 ? close : C.k === 1 ? e : !h.buff)) p = {v: .6, x: e && e.x, z: e && e.z};      // mana's full: use it rather than sit on it
+      else if (C.k === 0 && close && R() < .3) p = {v: 1};      // one on its own will do, now and then
     }
-    else {                                                           // a spell: a bomb or arrows where they'll be; a snare when its champion can follow it up; a gust at someone by the edge; a blink to close the gap
+    else {                                                           // an ability: a bomb or arrows where they'll be; a snare when its champion can follow it up; a gust at someone by the edge; a blink to close the gap
       const h = heroOf(t), e = theirs.find(o => o.champ) || theirs[0]; if (!e) return;
       if (id === 'bomb' || id === 'arrows') p = {v: 1.4 + .6*theirs.filter(o => hyp(o.x - e.x, o.z - e.z) < C.r).length, x: e.x + e.vx*.5, z: e.z + e.vz*.5};
       else if (id === 'snare') { if (h && gap(h, e) < 170 && e.ground) p = {v: 2.8, x: e.x, z: e.z}; }
       else if (id === 'gust') { const ex = AR.hw - Math.abs(e.x), ez = AR.hd - Math.abs(e.z); if (Math.min(ex, ez) < 50 && up(e)) p = {v: 3.2, x: e.x - (ex < ez ? sgn(e.x)*50 : 0), z: e.z - (ex < ez ? 0 : sgn(e.z)*50)}; }      // from the inside, so it throws them out
       else if (h && up(h) && gap(h, e) > 300) { const d = gap(h, e); p = {v: 2.2, x: e.x - (e.x - h.x)/d*70, z: e.z - (e.z - h.z)/d*70}; }
-      if (p && full) p.v += .5;
     }
     if (p && (p.v += R()) > (best ? best.v : 0)) best = {...p, slot};
   });
   if (!best) return;
-  const mv = CARDS[H.d[H.hand[best.slot]]].type === 'move';
-  if (!play(t, best.slot, best.x ?? 0, best.z ?? home(t)) && mv) mvT[t] = T + 2.5 + R()*2;      // a move card, then a breather before the next one
+  if (!play(t, best.slot, best.x ?? 0, best.z ?? home(t))) mvT[t] = T + 2.5 + R()*2.5;
 }
-
 
 // ---------- elements: one element fighter per deck, and its move cards ----------
 // An element fighter is a brawler in its element's colours (its team still shows as its outline). Each deck carries one, for the element
@@ -1661,8 +1662,8 @@ function think(f, o) {
   else if (!tame && f.ground && dist > CUTR + 5 && dist < 240 && r < .05 + .1*s + (f.pow >= 100 ? .1 : 0) && clear(ux, uz)) { jump(ux, uz); A.jk = 1.2; A.t += .35 + (1 - s)*.5; }      // now and then, jump in with a flying kick
   else go(dist > 70 + ex ? 1 : dist < 46 + ex*.3 ? -.5 : 0);
 }
-// ---------- touch: tap one of your fighters to pick it, then tap, swipe, hold and drag anywhere to control it. Or drag a card up from the bar. ----------
-// Tap: jump. Swipe: jump that way. Drag: walk. Hold still: battle stance, where a swipe swings and drawing the finger back guards.
+// ---------- touch: your pick is driven from the circle at the bottom. Tap a power or ability over it to use it on whoever you're fighting, or drag it onto the hill to aim it. Tap one of your fighters on the hill to pick it ----------
+// On the circle: tap, jump. Swipe: jump that way. Drag: walk. Hold still: battle stance, where a swipe swings and drawing the thumb back guards.
 const TP = new Map(), now = () => performance.now();
 function reach(f, x, y) {                                            // how far the finger is from this fighter's body on screen, head to feet
   const h = f.P[0], m = f.P[8], n = f.P[10], a = P3(h.x, h.y, h.z), b = P3((m.x + n.x)/2, (m.y + n.y)/2, (m.z + n.z)/2);
@@ -1685,12 +1686,6 @@ const groundX = sx => CX + (sx - SX)*((home(0) - CZ)*CP + CY*SP)/fl;      // whe
 function groundAt(sx, sy) {                                          // the point on the field under a screen point
   const q = (SY - sy)/fl, ry = -CY, rz = ry*(CP + q*SP)/(q*CP - SP), zv = rz*CP - ry*SP;
   return [clamp(CX + (sx - SX)*zv/fl, -AR.hw, AR.hw), clamp(CZ + rz, -AR.hd, AR.hd)];
-}
-function slots() {                                                   // where the play bar's cards (a locked one first, set apart), the next card and the mana sit on screen
-  const H0 = hands[0], n = H0 ? H0.hand.length : 4, u = U, lk = H0 && H0.lock ? 10*u : 0, x = 8, y = H - BAR + 6, w = W - 16, h = BAR - 14, pad = 8*u, gap = 6*u, mh = 16*u, ch = h - pad*2 - mh - 6*u,
-        cw = Math.min(ch*.82, (w - pad*2 - gap*n - lk)/(n + .6));
-  const cards = [...Array(n)].map((_, i) => ({x: x + pad + i*(cw + gap) + (i && lk), y: y + pad, w: cw, h: ch}));
-  return {x, y, w, h, cards, next: {x: x + pad + n*(cw + gap) + lk, y: y + pad + ch*.38, w: cw*.6, h: ch*.62}, mana: {x: x + pad, y: y + h - pad - mh, w: w - pad*2, h: mh}};
 }
 // A swipe is a stroke from where the finger last rested, or last turned: far enough, soon enough. It lands when you lift, or sooner if it's a quick flick.
 // Held down (battle stance), the finger never lifts: each stroke swings as soon as it's brisk and long enough, and turning back (or off at an angle) starts the next one. So you can saw from side to side.
@@ -1718,23 +1713,20 @@ cv.addEventListener('pointerdown', e => {
   if (watch) return toMenu();
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   const x = e.clientX, y = e.clientY, t = now();
-  if (y > H - BAR) {                                                 // on the bar: pick up the card under the finger (or nearest it), if you can pay for it
-    if (sum || round || !hands[0]) return;
-    const L = slots(); let i = 0; L.cards.forEach((r, j) => { if (Math.abs(x - r.x - r.w/2) < Math.abs(x - L.cards[i].x - L.cards[i].w/2)) i = j; });
-    const C = CARDS[hands[0].d[hands[0].hand[i]]];
-    if (C.hero) { nope = T + .5; nopeSlot = i; toast = {s: 'Your ' + ELS[champEl[0]].name + (heroOf(0) ? ' is already out' : ' comes back by itself'), t: T}; }      // your champion's card just shows how it's doing: it can't be played
-    else if (energy[0] < C.cost) { nope = T + .5; nopeSlot = i; toast = {s: 'Not enough mana', t: T}; } else sum = {id: e.pointerId, x, y, i};
+  if (y > H - BAR) {                                                 // the controls
+    if (round || !hands[0]) return;
+    const L = hud(), i = hyp(x - L.cx, y - L.cy) < L.r + 9*U ? -1 : L.btn.findIndex(b => hyp(x - b.x, y - b.y) < L.b + 9*U);      // (the circle first: a thumb near its edge is still on it)
+    if (i >= 0) { if (!sum) sum = {id: e.pointerId, x, y, x0: x, y0: y, i}; return; }      // a power or ability: let go where it is to use it on whoever you're fighting, or drag it up onto the hill to aim it
+    if (!sel) return;                                                // anywhere else down here is the circle: your pick's controls (nobody to drive while your champion's on its way back)
+    sel.touchT = T;
+    TP.set(e.pointerId, {f: sel, pad: true, x0: x, y0: y, ax: x, ay: y, x, y, rx: x, ry: y, rt: t, t0: t, lt: t, h: [[t, x, y]], max: 0, lock: false, hold: false});
     return;
   }
   if (round) return;
-  const u = under(x, y), picked = !!u && !u.team && !u.summ && u !== sel;       // on another of your fighters (not on an enemy): switch to it
-  if (picked) { choose(u); switched = true; }
-  if (!sel) return;
-  sel.touchT = T;
-  TP.set(e.pointerId, {f: sel, picked, x0: x, y0: y, ax: x, ay: y, x, y, rx: x, ry: y, rt: t, t0: t, lt: t, h: [[t, x, y]], max: 0, lock: false, hold: false});
+  const u = under(x, y); if (u && !u.team && !u.summ && u !== sel) { choose(u); switched = true; }      // on the hill: tap one of your fighters to drive it
 });
 const HOLDT = 70, HOLDR = 20, TAPT = 200;                           // a press counts as held (battle stance) once it's been down this long (ms) without straying this far (px); let go sooner than TAPT without moving, and it was a tap
-const holdOn = (p, t) => { if (!p.hold && p.max < HOLDR && t - p.t0 > (p.picked ? 320 : HOLDT)) { p.hold = true; p.gx = p.x; p.gy = p.y; moves++; } };      // (a moment longer if that press also picked a fighter)
+const holdOn = (p, t) => { if (!p.hold && p.max < HOLDR && t - p.t0 > HOLDT) { p.hold = true; p.gx = p.x; p.gy = p.y; moves++; } };
 cv.addEventListener('pointermove', e => {
   if (sum && sum.id === e.pointerId) { sum.x = e.clientX; sum.y = e.clientY; return; }
   const p = TP.get(e.pointerId); if (!p) return;
@@ -1752,10 +1744,11 @@ cv.addEventListener('pointermove', e => {
   const ox = p.x - p.ax, oy = p.y - p.ay, d = hyp(ox, oy); if (d > 46) { p.ax = p.x - ox/d*46; p.ay = p.y - oy/d*46; }      // the walk anchor trails the finger
 });
 const lift = e => {
-  if (sum && sum.id === e.pointerId) {                               // let go over the field: your champion climbs out in your zone level with the finger, spells and strikes land under it
-    if (e.type === 'pointerup' && sum.y < H - BAR - 6) {
-      const C = CARDS[hands[0].d[hands[0].hand[sum.i]]], [gx, gz] = groundAt(sum.x, sum.y);
-      const why = NET.g ? netPlay(sum.i, gx, gz) : play(0, sum.i, gx, gz);
+  if (sum && sum.id === e.pointerId) {                               // let go where it started: used on whoever you're fighting. Let go over the hill: it lands under your finger (a blast or power-up goes off round your champion either way)
+    const far = hyp(sum.x - sum.x0, sum.y - sum.y0) > 14*U, id = hands[0].d[sum.i];
+    if (e.type === 'pointerup' && (!far || sum.y < H - BAR - 6)) {
+      const [gx, gz] = far ? groundAt(sum.x, sum.y) : autoAim(0, id), cd = hands[0].cd[sum.i] > 0;
+      const why = cd ? play(0, sum.i, gx, gz) : NET.g ? netPlay(sum.i, far ? gx : undefined, gz) : play(0, sum.i, gx, gz);      // (online, the host aims a tap: it knows where everyone really is)
       if (why) { nope = T + .5; nopeSlot = sum.i; toast = {s: why, t: T}; }
     }
     sum = null; return;
@@ -1765,13 +1758,13 @@ const lift = e => {
   p.x = e.clientX; p.y = e.clientY; p.max = Math.max(p.max, hyp(p.x - p.x0, p.y - p.y0));      // a quick flick can end before its last move is reported: where the finger left is where it got to
   if (p.max < 16) {
     if (p.swiped) {}                                                 // the end of a swipe: nothing more
-    else if (!p.picked && (!p.hold || now() - p.t0 < TAPT)) { order(sel, {k: 'tap', t: .3}); moves++; }      // a tap (however briefly it counted as held): a jump. A longer press was battle stance, let go now; a tap that picked a fighter only picks it
+    else if (!p.hold || now() - p.t0 < TAPT) { order(sel, {k: 'tap', t: .3}); moves++; }      // a tap (however briefly it counted as held): a jump. A longer press was battle stance, let go now
   }
   else if (!p.lock) swipe(p);
 };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 cv.addEventListener('contextmenu', e => e.preventDefault());
-function readTouch() {                                               // every finger on the field steers your pick
+function readTouch() {                                               // every thumb on the circle steers your pick
   const f = sel; if (!f) return;
   const t = now(); let on = false;
   for (const p of TP.values()) {
@@ -1802,13 +1795,13 @@ function aim() {
   CX = 0; CY = d*SP; CZ = -d*CP; SX = SX0 = vx + vw/2; SY = SY0 = vy + (vh - far - near)/2 + far; stale = true;
 }
 const LIVES = 3, lives = [LIVES, LIVES], BACK = 3, backT = [0, 0];  // each side's champion lives: lose the last one and the other side wins; how long a fallen champion takes to come back, and when each side's will
-function kickoff() {                                                 // clear the field: nobody on it (the champions rise by themselves), three lives and a little mana each
+function kickoff() {                                                 // clear the field: nobody on it (the champions rise by themselves), three lives and a fresh hand each
   for (const f of F) puff(f.x, f.y + 30, f.z, 10, f.col, 400, 0, .4);
   F.length = 0; TP.clear(); sum = round = sel = rsel = null; clock = MATCH; score[0] = score[1] = 0; lives[0] = lives[1] = LIVES;
   shots.length = bolts.length = clouds.length = spikes.length = arcs.length = later.length = 0;
-  const me = mode === 'fight' && !watch;                             // your champion and deck (an online rival brings theirs); the computer's champion is the one you were matched against
+  const me = mode === 'fight' && !watch;                             // your champion and set (an online rival brings theirs); the computer's champion is the one you were matched against
   champEl[0] = me ? SV.el : R()*ELS.length | 0; champEl[1] = NET.h ? NET.el2 : me ? foe.el : R()*ELS.length | 0;
-  for (const t of [0, 1]) { energy[t] = START; leadT[t] = 1.2 + R()*1.2; backT[t] = T + .6; deal(t, t ? (NET.h ? NET.cards2 : null) : me ? SV.deck : null); }      // the computer gives you a moment to make the first move; both champions rise straight away
+  for (const t of [0, 1]) { leadT[t] = 1.2 + R()*1.2; backT[t] = T + .6; deal(t, t ? (NET.h ? NET.cards2 : null) : me ? SV.deck : null); }      // the computer gives you a moment to make the first move; both champions rise straight away
 }
 const worth = f => f.champ ? 3 : 0;                                 // a champion is worth three; a Chieftain's summons, nothing
 function scored(t, f) {                                              // one of the other side's fighters is gone: a champion costs that side a life (and counts 3 points to t, for the record)
@@ -1826,7 +1819,7 @@ function step() {
     f.ballCD = .8; hit(f, ATK.ball, sgn(b.vx), 0, b.x, b.y, 0); snd(520, .4, .3, 'square', 180, 4000); } }
   if (play) readTouch();
   if (NET.h) netApply();                                             // an online rival's moves, onto their crew
-  if (!over) for (const t of [0, 1]) { energy[t] = Math.min(EMAX, energy[t] + DT/REGEN); if (t ? !NET.on : !play) lead(t); }
+  if (!over) for (const t of [0, 1]) { const cd = hands[t].cd; for (let i = 0; i < cd.length; i++) cd[i] = Math.max(0, cd[i] - DT); if (t ? !NET.on : !play) lead(t); }      // powers and abilities recharge
   for (const t of [0, 1]) if (heroOf(t)) backT[t] = T + BACK; else if (!over && lives[t] > 0 && T >= backT[t]) rise(t);      // a fallen champion comes back by itself a moment later
   for (const f of F) { const all = foes(f); f.o = nearest(f, all.filter(o => !o.summ && gap(f, o) < 260)) || nearest(f, all) || NOBODY; }      // who each fighter squares up to: a champion close by before a summon (they score nothing)
   for (const f of F) if (auto(f)) think(f, f.o);
@@ -2005,7 +1998,7 @@ function blade(f, sk, k, v) {                                       // v: someon
   seg(p0, p1, 6*k, INK); seg(p0, p1, 3.6*k, '#C3C8D0');              // the hilt
   if (L > 1) { seg(p1, p2, (6.5 + 2*cr)*k, col); seg(p1, p2, (hot ? 4.6 : 2.6 + 1.2*w + 1.4*cr)*k, WHITE); }
 }
-const MANA = '#7B2FD0', TINT = {troop: '#FFF6D6', spell: '#D3E8FF', up: '#FFE09A'};
+const PINK = '#FF3DCF';                                             // the part of your circles to push toward to stop a blow on its way
 const seen = [0, 0], bump = [-9, -9];                                // each side's lives as last drawn, and when one was last lost
 let stK = 0;                                                          // battle stance, eased in and out
 const BOARD = '#1F3B2D', CREAM = '#F1E6C8', GORSE = '#F2C200', SKY = '#6CB8FF';      // the signpost's paint: board green, cream lettering, gorse yellow; a light blue that reads on green
@@ -2017,16 +2010,33 @@ function arc3(x, z, r, h0, h1, col, lw, al) {                        // an arc o
 const SEGS = [[-PI/4, PI/4], [PI/4, .705*PI], [.705*PI, 1.295*PI], [-.705*PI, -PI/4]];      // a fighter's circle in four parts, by heading from the way it faces: front, right, back, left. A swipe that way stabs, cuts across, guards (see cutOf and behind)
 const segOf = f => f.seg ?? (f.state === 'block' || f.state === 'parry' ? 2 : f.state === 'atk' && f.atk && f.atk.sw && f.atk.reach && !f.atk.cin ? (f.atk.dir && Math.abs(Math.cos(f.cang)) >= .5 ? (Math.cos(f.cang) > 0 ? 1 : 3) : 0) : -1);      // the part a fighter's swing lights (a cut across: that side; a stab, or a cut up or down: the front), or its guard (the back). A guest's stand-ins are told it
 const zoneOf = (a0, v) => { const h = (Math.atan2(v[0], v[1]) - a0 + 3*PI) % (2*PI) - PI; return SEGS.findIndex(([h0, h1]) => h >= h0 && h < h1 || h + 2*PI >= h0 && h + 2*PI < h1); };      // which part a way across the field falls in, for a fighter facing a0
-function circle(f, x, z, w) {                                        // the circle under a fighter, in four parts. Yours lights the way your swing goes (in battle stance, the way your finger's heading; the back while you guard).
-  const mine = f === sel, a0 = facing(f), k = mine ? (auto(f) ? .55 : 1) : .8, base = mine && stK > .5 ? bladeCol(f) : WHITE;      // An enemy's, swinging at you, lights the way its swing is coming, in red, with a red arc closing in on it till the blow lands
-  let lit = segOf(f), lc = lit === 2 ? CREAM : mine ? bladeCol(f) : '#FF4D3A';
-  if (mine && lit < 0) { const ps = [...TP.values()].filter(p => p.f === f && p.hold), aim = ps.map(p => p.aim).find(v => v); if (ps.some(p => p.def)) { lit = 2; lc = CREAM; } else if (aim) lit = zoneOf(a0, aim); }
-  SEGS.forEach(([h0, h1], i) => { const on = i === lit, z0 = a0 + h0 + .1, z1 = a0 + h1 - .1;      // the lit part thick and bright, with a white core like a blade's
-    if (on) { arc3(x, z, 30, z0, z1, INK, 15, .95); arc3(x, z, 30, z0, z1, lc, 10, 1); arc3(x, z, 30, z0 + .06, z1 - .06, WHITE, 3.5, .9); }
-    else { arc3(x, z, 30, z0, z1, INK, mine ? 9 : 7, (mine ? .65 : .55)*k); arc3(x, z, 30, z0, z1, base, mine ? 5 : 3.5, (mine ? lit >= 0 ? .55 : .9 : .45)*k); } });
-  if (w >= 0) { const r = 30 + 34*(1 - w); if (lit >= 0 && lit !== 2) { const [h0, h1] = SEGS[lit]; arc3(x, z, r, a0 + h0 + .1, a0 + h1 - .1, INK, 8, .8); arc3(x, z, r, a0 + h0 + .1, a0 + h1 - .1, '#FF4D3A', 4.5, 1); } else { ring3(x, z, r, INK, 8, .8); ring3(x, z, r, '#FF4D3A', 4.5, 1); } }      // (a blow that isn't a swing: the whole ring)
+function litOf(f) {                                                  // the part of your pick's circle that's lit, and its colour: the way your swing goes (in battle stance, the way your thumb's heading), or the back while you guard
+  let lit = segOf(f), lc = lit === 2 ? CREAM : bladeCol(f);
+  if (lit < 0) { const ps = [...TP.values()].filter(p => p.f === f && p.hold), aim = ps.map(p => p.aim).find(v => v); if (ps.some(p => p.def)) { lit = 2; lc = CREAM; } else if (aim) lit = zoneOf(facing(f), aim); }
+  return [lit, lc];
 }
-function cardIcon(id, x, y, s, el) {                                 // each card's picture, about 36*s across; el: the element its hero and move cards are drawn for
+function counter(me) {                                               // the blow closest to landing on your pick, and the part of your circle to push toward to meet it: for a cut across, the side it sweeps to (swing that way and you knock it aside); for anything else, the back (pull back to parry or block)
+  let e = null, w = -1; for (const f of F) { const k = tell(f); if (k > w) { w = k; e = f; } }
+  if (!e) return null;
+  const lit = segOf(e); if (lit !== 1 && lit !== 3) return {p: 2, w, sx: 0};
+  const h = facing(e) + (lit === 1 ? PI/2 : -PI/2), v = [Math.sin(h), Math.cos(h)];
+  return {p: zoneOf(facing(me), v), w, sx: v[0]};                   // sx: across the screen, the way it sweeps
+}
+function segs4(seg, a0, lit, lc, base, k, cn, mine) {                // a circle's four parts, drawn by seg(h0, h1, colour, width, alpha) from heading a0: lit thick and bright with a white core like a blade's; the one to push toward to stop a blow pulsing pink
+  const pz = .6 + .4*Math.abs(Math.sin(T*12));
+  SEGS.forEach(([h0, h1], i) => { const on = i === lit, blk = cn && cn.p === i, z0 = a0 + h0 + .1, z1 = a0 + h1 - .1;
+    if (blk) { seg(z0, z1, INK, 17, .95); seg(z0, z1, PINK, 12, pz); seg(z0 + .06, z1 - .06, on ? lc : WHITE, on ? 5 : 3, .95); }
+    else if (on) { seg(z0, z1, INK, 15, .95); seg(z0, z1, lc, 10, 1); seg(z0 + .06, z1 - .06, WHITE, 3.5, .9); }
+    else { seg(z0, z1, INK, mine ? 9 : 7, (mine ? .65 : .55)*k); seg(z0, z1, base, mine ? 5 : 3.5, (mine ? lit >= 0 ? .55 : .9 : .45)*k); } });
+}
+function circle(f, x, z, w) {                                        // the circle under a fighter, in four parts. Yours lights the way your swing goes, and in pink the part to push toward when a blow's coming.
+  const mine = f === sel, a0 = facing(f), k = mine ? (auto(f) ? .55 : 1) : .8, base = mine && stK > .5 ? bladeCol(f) : WHITE;      // An enemy's, swinging at you, lights the way its swing is coming, in red, with a red arc closing in on it till the blow lands
+  const [lit, lc] = mine ? litOf(f) : [segOf(f), segOf(f) === 2 ? CREAM : '#FF4D3A'], cn = mine ? counter(f) : null, seg = (h0, h1, col, lw, al) => arc3(x, z, 30, h0, h1, col, lw, al);
+  segs4(seg, a0, lit, lc, base, k, cn, mine);
+  if (w >= 0) { const r = 30 + 34*(1 - w); if (lit >= 0 && lit !== 2) { const [h0, h1] = SEGS[lit]; arc3(x, z, r, a0 + h0 + .1, a0 + h1 - .1, INK, 8, .8); arc3(x, z, r, a0 + h0 + .1, a0 + h1 - .1, '#FF4D3A', 4.5, 1); } else { ring3(x, z, r, INK, 8, .8); ring3(x, z, r, '#FF4D3A', 4.5, 1); } }      // (a blow that isn't a swing: the whole ring)
+  if (cn) { const [h0, h1] = SEGS[cn.p], r = 30 + 26*(1 - cn.w); arc3(x, z, r, a0 + h0 + .1, a0 + h1 - .1, INK, 8, .8); arc3(x, z, r, a0 + h0 + .1, a0 + h1 - .1, PINK, 4.5, 1); }      // and closing in on that part, the same way, so you know when
+}
+function cardIcon(id, x, y, s, el) {                                 // each power's and ability's picture, about 36*s across; el: the element its powers are drawn for
   const line = (w, col, ...pts) => { c.strokeStyle = col; c.lineWidth = w*s; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(x + a*s, y + b*s) : c.moveTo(x + a*s, y + b*s)); c.stroke(); },
         dot = (a, b, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x + a*s, y + b*s, r*s, 0, 7); c.fill(); },
         shape = (col, ...pts) => { c.fillStyle = col; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(x + a*s, y + b*s) : c.moveTo(x + a*s, y + b*s)); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.6*s; c.stroke(); };
@@ -2050,31 +2060,43 @@ function cardIcon(id, x, y, s, el) {                                 // each car
     else { shape(E.col, [-14, 14], [-7, -10], [0, 14]); shape(E.col2, [-2, 14], [6, -16], [14, 14]); }
     return;
   }
-  if (C.type === 'troop') return fig(E.col, E.blade);                         // your champion, in its colours
-  if (id === 'bomb') bomb();                                         // the spells
+  if (id === 'bomb') bomb();                                         // the abilities
   else if (id === 'arrows') for (const [a, b] of [[-9, -2], [1, -8], [10, 0]]) { inked(2.2, '#F4EBD9', [a - 5, b - 11], [a + 3, b + 9]); shape(INK, [a + 4, b + 13], [a, b + 5], [a + 6, b + 4]); }      // three arrows, falling
   else if (id === 'snare') { for (const [w, col] of [[5.6, INK], [3.4, '#7FD05A']]) { c.strokeStyle = col; c.lineWidth = w*s; c.beginPath(); c.ellipse(x, y + 4*s, 13*s, 7*s, 0, 0, 7); c.stroke(); } inked(3.2, '#7FD05A', [6, -2], [10, -12], [4, -16]); dot(0, 4, 2.6, '#3F8F2A'); }      // a looped snare, its cord up and away
   else if (id === 'gust') for (const [b, l] of [[-9, 22], [0, 28], [9, 18]]) { inked(3.2, '#E8F4FF', [-l/2, b], [l/2 - 4, b]); c.strokeStyle = INK; c.lineWidth = 5*s; c.beginPath(); c.arc(x + (l/2 - 4)*s, y + (b - 4)*s, 4*s, Math.PI/2, -Math.PI*.9, true); c.stroke(); c.strokeStyle = '#E8F4FF'; c.lineWidth = 3.2*s; c.stroke(); }      // three gusts, curling at the end
   else if (id === 'blink') { shape('#B98CFF', [0, -15], [4, -4], [15, 0], [4, 4], [0, 15], [-4, 4], [-15, 0], [-4, -4]); shape('#E9DCFF', [11, -15], [13, -11], [17, -9], [13, -7], [11, -3], [9, -7], [5, -9], [9, -11]); }      // a flash, and a spark
 }
-function padlock(x, y, u) {                                          // a little padlock badge: this card keeps its slot
-  c.fillStyle = CREAM; c.beginPath(); c.arc(x, y, 7.5*u, 0, 7); c.fill(); c.strokeStyle = BOARD; c.lineWidth = 1.2*u; c.stroke();
-  c.lineWidth = 1.7*u; c.beginPath(); c.moveTo(x - 2.4*u, y); c.lineTo(x - 2.4*u, y - 1.8*u); c.arc(x, y - 1.8*u, 2.4*u, Math.PI, 0); c.lineTo(x + 2.4*u, y); c.stroke();
-  c.fillStyle = BOARD; c.fillRect(x - 3.6*u, y - .4*u, 7.2*u, 5.2*u);
-}
-function drawCard(id, r, can, k, lift, el = champEl[0]) {            // a card: its colour says troop, spell, upgrade or element move; mana cost top left
-  const C = CARDS[id], u = U, s = Math.min(r.w, r.h)/58, E = ELS[el];
-  c.save(); if (lift) { c.globalAlpha = .35; }
-  c.fillStyle = C.type === 'move' ? E.pale : TINT[C.type]; rrect(r.x, r.y, r.w, r.h, 7*u); c.fill(); c.strokeStyle = INK; c.lineWidth = 2.2*u; c.stroke();
-  cardIcon(id, r.x + r.w/2, r.y + r.h*.47, s*1.15, el);
-  text(C.hero ? E.name : C.type === 'move' ? E.moves[C.k] : C.name, r.x + r.w/2, r.y + r.h - 5*u, Math.max(9, 12.5*s*u/U), INK, 'center', r.w - 6);
-  if (!can) { c.fillStyle = 'rgba(20,10,30,.5)'; rrect(r.x, r.y, r.w, r.h, 7*u); c.fill(); c.fillStyle = 'rgba(123,47,208,.45)'; c.fillRect(r.x, r.y + r.h*(1 - k), r.w, r.h*k); }      // filling up as the mana comes back
-  const cr = Math.max(8, 10*s*u/U); if (!C.hero) { c.fillStyle = MANA; c.beginPath(); c.arc(r.x + cr*.9, r.y + cr*.9, cr, 0, 7); c.fill(); c.strokeStyle = WHITE; c.lineWidth = 1.5; c.stroke();
-  text(C.cost, r.x + cr*.9, r.y + cr*1.3, cr*1.25, WHITE); }      // (your champion's costs nothing: it comes back by itself)
+function drawSlot(id, x, y, rad, el, k, can, lift) {                // a power or ability: a round badge with its picture. Powers in your champion's colours, abilities in steel. k: how far it's recharged (a dark sweep, and the seconds left, while it does)
+  const C = CARDS[id], E = ELS[el] || ELS[0], pow = C.type === 'move', u = rad/27;
+  c.save(); if (lift) c.globalAlpha = .35;
+  c.fillStyle = INK; c.beginPath(); c.arc(x, y, rad + 2.5*u, 0, 7); c.fill();
+  c.fillStyle = pow ? E.col : '#AEBBC4'; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill();
+  c.fillStyle = pow ? E.pale : '#EEF2F5'; c.beginPath(); c.arc(x, y, rad - 4.5*u, 0, 7); c.fill();
+  cardIcon(id, x, y, rad/25, el);
+  if (k < 1) { c.fillStyle = 'rgba(12,20,16,.62)'; c.beginPath(); c.moveTo(x, y); c.arc(x, y, rad, -PI/2 + 2*PI*k, 1.5*PI); c.closePath(); c.fill();
+    const n = Math.ceil(C.cd*(1 - k)), px = rad*.72; c.font = '800 ' + px + 'px ' + DISP; c.textAlign = 'center'; c.lineWidth = px*.22; c.strokeStyle = INK; c.strokeText(n, x, y + px*.36); text(n, x, y + px*.36, px, WHITE); }
+  else if (!can) { c.fillStyle = 'rgba(12,20,16,.5)'; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill(); }
   c.restore();
 }
-function zones() {                                                   // while you hold a troop card, your half of the field lights up: that's where it can go
-  if (sum && CARDS[hands[0].d[hands[0].hand[sum.i]]].type === 'troop') { c.globalAlpha = .14 + .06*Math.sin(T*8); q3(YEL, [-AR.hw, 0, -AR.hd], [AR.hw, 0, -AR.hd], [AR.hw, 0, -60], [-AR.hw, 0, -60]); c.globalAlpha = 1; }
+function hud() {                                                     // where the bottom controls sit: the circle at the bottom middle, and your four buttons in an arc over it, two powers on the left, two abilities on the right
+  const u = U, r = 46*u, cx = W/2, cy = H - 18*u - r, b = 24*u, o = r + 10*u + b;      // (BAR is set to fit them)
+  return {cx, cy, r, b, btn: [-76, -28, 28, 76].map(d => ({x: cx + Math.sin(d*PI/180)*o, y: cy - Math.cos(d*PI/180)*o}))};
+}
+const rdy = [0, 0, 0, 0], rdyK = [0, 0, 0, 0];                       // when each button last came off recharge, for its flash
+function drawPad(L) {                                                // the circle at the bottom: your pick's circle again, flat, turned the way it faces on screen. Your thumb walks, swings and guards on it
+  const {cx, cy, r} = L, u = U, f = sel && live(sel) ? sel : null, p = [...TP.values()].find(q => q.pad && q.f === f);
+  c.fillStyle = 'rgba(5,14,9,.55)'; c.beginPath(); c.arc(cx, cy, r + 9*u, 0, 7); c.fill(); c.strokeStyle = 'rgba(241,230,200,.22)'; c.lineWidth = 2*u; c.stroke();
+  const seg = (h0, h1, col, lw, al) => { c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = lw*u*1.15; c.beginPath(); c.arc(cx, cy, r, h0 - PI/2, h1 - PI/2); c.stroke(); c.globalAlpha = 1; };      // heading 0 is up the screen, a quarter turn is to the right
+  if (!f) { seg(0, 2*PI, INK, 9, .5); seg(0, 2*PI, WHITE, 5, .25); const back = Math.ceil(backT[0] - T);      // nobody to drive: while your champion's on its way back, the seconds till it's here
+    if (lives[0] > 0 && !over && back > 0) { const px = r*.8; c.font = '800 ' + px + 'px ' + DISP; c.textAlign = 'center'; c.lineWidth = px*.2; c.strokeStyle = INK; c.strokeText(back, cx, cy + px*.36); text(back, cx, cy + px*.36, px, WHITE); }
+    return; }
+  const [lit, lc] = litOf(f), cn = counter(f), a0 = facing(f);
+  segs4(seg, a0, lit, lc, stK > .5 ? bladeCol(f) : WHITE, auto(f) ? .55 : 1, cn, true);
+  if (cn) { const [h0, h1] = SEGS[cn.p], rr = r*(.3 + .55*cn.w); c.lineWidth = 8*u; c.strokeStyle = INK; c.globalAlpha = .8; c.beginPath(); c.arc(cx, cy, rr, a0 + h0 + .1 - PI/2, a0 + h1 - .1 - PI/2); c.stroke();
+    c.globalAlpha = 1; c.lineWidth = 4.5*u; c.strokeStyle = PINK; c.stroke(); }      // an arc coming out to meet it: the blow lands as it reaches the circle
+  let kx = 0, ky = 0; if (p) { const dx = p.x - p.x0, dy = p.y - p.y0, d = hyp(dx, dy), m = Math.min(1, r*.62/(d || 1)); kx = dx*m; ky = dy*m; }      // your thumb: where it's got to from where it went down
+  const kc = !p ? 'rgba(241,230,200,.5)' : p.def ? CREAM : p.hold ? bladeCol(f) : WHITE;
+  c.fillStyle = INK; c.beginPath(); c.arc(cx + kx, cy + ky, (p ? 17 : 9)*u, 0, 7); c.fill(); c.fillStyle = kc; c.beginPath(); c.arc(cx + kx, cy + ky, (p ? 14 : 6.5)*u, 0, 7); c.fill();
 }
 let drawT = 0;
 function draw() {
@@ -2093,7 +2115,6 @@ function draw() {
     c.save(); c.beginPath(); c.rect(0, 0, W, H); [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].forEach(([x, z], i) => { const p = P3(x, 0, z); if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
     c.closePath(); c.clip('evenodd'); fell.forEach(drawF); c.restore();
   }
-  zones();
   for (const w of AR.walls) if (!w.dead) { const x = w.x + w.w, dx = SUN[0]*w.h, dz = SUN[1]*w.h; if (onDeck(x + dx, w.z)) q3('rgba(6,22,10,.3)', [x, 0, w.z], [x + dx, 0, w.z + dz], [x + dx, 0, w.z + w.d + dz], [x, 0, w.z + w.d]); }     // a wall's shadow, where it falls on the turf
   for (const w of AR.walls) if (!w.lx || w.z > 0) drawWall(w);
   drawEls();
@@ -2162,8 +2183,11 @@ function draw() {
   }
   if (flash > .02) { c.fillStyle = 'rgba(255,255,255,' + flash*.75 + ')'; c.fillRect(0, 0, W, H); flash *= .86; }
   if (mode === 'menu') return;
-  stK += (!watch && mode === 'fight' && sel && armed(sel) && [...TP.values()].some(p => p.f === sel && p.hold) ? 1 - stK : -stK)*.35;      // battle stance (your finger held down, so a swipe swings): the field's edge glows in your blade's colour, cream while you guard
-  if (stK > .02 && sel) { const bh = H - BAR; c.strokeStyle = sel.state === 'block' || sel.state === 'parry' ? CREAM : bladeCol(sel); c.lineWidth = 5*u; for (let i = 0; i < 5; i++) { const d = (2.5 + 5*i)*u; c.globalAlpha = stK*[.95, .42, .26, .15, .07][i]; c.strokeRect(d, d, W - 2*d, bh - 2*d); } c.globalAlpha = 1; }
+  stK += (!watch && mode === 'fight' && sel && armed(sel) && [...TP.values()].some(p => p.f === sel && p.hold) ? 1 - stK : -stK)*.35;      // battle stance (your thumb held still on the circle, so a swipe swings): the screen's sides glow
+  if (stK > .02 && sel) { const bh = H - BAR, g = sel.state === 'block' || sel.state === 'parry', cn = counter(sel); c.lineWidth = 5*u;      // down both sides of the screen: gold, white while you guard, and pink on the side to swing toward when a blow's coming (both sides: pull back)
+    for (const sd of [-1, 1]) { const hot = cn && (cn.p === 2 || Math.abs(cn.sx) < .35 || Math.sign(cn.sx) === sd); c.strokeStyle = hot ? PINK : g ? WHITE : GORSE;
+      for (let i = 0; i < 5; i++) { const d = (2.5 + 5*i)*u, x = sd < 0 ? d : W - d; c.globalAlpha = stK*[.95, .42, .26, .15, .07][i]*(hot ? .7 + .3*Math.sin(T*14) : 1); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, bh); c.stroke(); } }
+    c.globalAlpha = 1; }
   for (const i of [0, 1]) {                                          // scoreboard: a plate each with that side's lives
     const w = 118*u, h = 46*u, x = i ? W - w - 8 : 8, y = 8, fg = i ? SKY : YEL;
     c.fillStyle = BOARD; rrect(x, y, w, h, 6*u); c.fill(); c.strokeStyle = fg; c.lineWidth = 2.5*u; rrect(x + 4*u, y + 4*u, w - 8*u, h - 8*u, 4*u); c.stroke();
@@ -2184,36 +2208,29 @@ function draw() {
         tag = (s, x, y) => { c.font = '800 ' + 17*u + 'px ' + DISP; const tw = c.measureText(s).width + 18*u; x = clamp(x, tw/2 + 6, W - tw/2 - 6);
           c.fillStyle = CREAM; rrect(x - tw/2, y - 16*u, tw, 24*u, 6*u); c.fill(); c.strokeStyle = BOARD; c.lineWidth = 2; c.stroke(); text(s, x, y + 2*u, 17*u, BOARD); },
         lines = (ls, y) => { const px = Math.min(16*u, W/27); c.lineWidth = px*.3; c.strokeStyle = INK; c.font = '800 ' + px + 'px ' + DISP; c.textAlign = 'center'; ls.forEach((t, i) => { c.strokeText(t, W/2, y + i*px*1.25, W - 16); text(t, W/2, y + i*px*1.25, px, WHITE, 0, W - 16); }); };
-  if (!watch && hands[0] && mode === 'fight') {                                          // the play bar: four cards, the next one, and the mana that pays for them
-    const L = slots(), H0 = hands[0], no = T < nope, held = sum ? H0.d[H0.hand[sum.i]] : null;
-    c.fillStyle = BOARD; rrect(L.x, L.y, L.w, L.h, 6*u); c.fill(); c.strokeStyle = 'rgba(241,230,200,.28)'; c.lineWidth = 2*u; rrect(L.x + 4*u, L.y + 4*u, L.w - 8*u, L.h - 8*u, 5*u); c.stroke();
-    const block = moveBlock(0), hero = heroOf(0);                    // move cards wait for your champion; its own card shows how it's doing: bright while it's out, filling up while it's on its way back
-    H0.hand.forEach((k, i) => { const id = H0.d[k], C = CARDS[id], r = {...L.cards[i]}, off = C.type === 'move' && block; if (no && sum === null && i === nopeSlot) r.x += Math.sin(T*50)*3*u;
-      if (C.hero) drawCard(id, r, !!hero, clamp(1 - (backT[0] - T)/BACK, 0, 1), false); else drawCard(id, r, energy[0] >= C.cost && !round && !off, off ? 0 : clamp(energy[0]/C.cost, 0, 1), sum && sum.i === i || pending(i)); });
-    if (H0.lock) {                                                   // a locked card: set apart by a line, with a padlock; while your champion is down, the seconds till it's back
-      const a = L.cards[0], b = L.cards[1], lx = (a.x + a.w + b.x)/2; c.strokeStyle = 'rgba(241,230,200,.35)'; c.lineWidth = 2*u; c.beginPath(); c.moveTo(lx, a.y + 4*u); c.lineTo(lx, a.y + a.h - 4*u); c.stroke();
-      const back = Math.ceil(backT[0] - T); if (!hero && lives[0] > 0 && !over && back > 0) { const px = Math.min(a.w, a.h)*.5; c.font = '800 ' + px + 'px ' + DISP; c.textAlign = 'center'; c.lineWidth = px*.2; c.strokeStyle = INK; c.strokeText(back, a.x + a.w/2, a.y + a.h*.47 + px*.35); text(back, a.x + a.w/2, a.y + a.h*.47 + px*.35, px, WHITE); }
-      padlock(a.x + a.w - 2*u, a.y + 2*u, u);
-    }
-    text('Next', L.next.x + L.next.w/2, L.next.y - 5*u, 12*u, CREAM, 'center'); drawCard(H0.d[H0.queue[0]], L.next, true, 1);
-    const M = L.mana, cw = (M.w - 30*u - (EMAX - 1)*3*u)/EMAX;
-    c.fillStyle = MANA; c.beginPath(); c.arc(M.x + 11*u, M.y + M.h/2, 11*u, 0, 7); c.fill(); text(Math.floor(energy[0]), M.x + 11*u, M.y + M.h/2 + 5*u, 15*u, WHITE);
-    for (let i = 0; i < EMAX; i++) { const x = M.x + 28*u + i*(cw + 3*u), k = clamp(energy[0] - i, 0, 1); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x, M.y + 2*u, cw, M.h - 4*u); c.fillStyle = '#A066FF'; if (k > 0) c.fillRect(x, M.y + 2*u, cw*k, M.h - 4*u); }
-    if (sum && sum.y < H - BAR - 6) {                                // dragging a card over the field: show where it will land
+  if (!watch && hands[0] && mode === 'fight') {                    // the controls: your two powers and two abilities over the circle you fight with
+    const L = hud(), H0 = hands[0], no = T < nope, held = sum ? H0.d[sum.i] : null, block = moveBlock(0), hero = heroOf(0);
+    c.fillStyle = BOARD; rrect(8, H - BAR + 4*u, W - 16, BAR - 10*u, 10*u); c.fill(); c.strokeStyle = 'rgba(241,230,200,.28)'; c.lineWidth = 2*u; rrect(12*u, H - BAR + 8*u, W - 24*u, BAR - 18*u, 7*u); c.stroke();
+    drawPad(L); c.globalAlpha = .55; for (const sd of [-1, 1]) text(sd < 0 ? 'Powers' : 'Abilities', L.cx + sd*(L.r + 54*u), L.cy + 30*u, 12*u, CREAM, 'center'); c.globalAlpha = 1;
+    H0.d.forEach((id, i) => { const C = CARDS[id], b = L.btn[i], k = 1 - H0.cd[i]/C.cd, can = !round && !(C.type === 'move' && block) && !(id === 'blink' && !hero);
+      if (k >= 1 && rdyK[i] < 1) rdy[i] = T; rdyK[i] = k;
+      const x = b.x + (no && i === nopeSlot ? Math.sin(T*50)*3*u : 0), fl = T - rdy[i];
+      drawSlot(id, x, b.y, L.b, champEl[0], k, can, sum && sum.i === i || pending(i));
+      if (fl < .45) { c.globalAlpha = 1 - fl/.45; c.strokeStyle = WHITE; c.lineWidth = 3*u; c.beginPath(); c.arc(x, b.y, L.b + 4*u + 16*u*fl/.45, 0, 7); c.stroke(); c.globalAlpha = 1; } });      // just recharged: a ring goes out
+    if (sum && sum.y < H - BAR - 6) {                                // dragging one over the field: show where it will land
       const C = CARDS[held], [gx, gz] = groundAt(sum.x, sum.y), pulse = 4*Math.sin(T*10);
-      if (C.type === 'troop') { const [x, z] = dropAt(0, gx, gz); ring3(x, z, 30 + pulse, INK, 10, .9); ring3(x, z, 30 + pulse, YEL, 6, 1); }
-      else if (C.type === 'spell') { const h = heroOf(0); if (held === 'blink' && h) { line3(INK, 6, [h.x, 6, h.z], [gx, 6, gz]); line3('#B98CFF', 3, [h.x, 6, h.z], [gx, 6, gz]); } ring3(gx, gz, C.r + pulse, INK, 9, .8); ring3(gx, gz, C.r + pulse, '#9FD0FF', 5, 1); }
-      else if (C.type === 'move') { const h = heroOf(0), E = ELS[champEl[0]];      // a blast or power-up round your champion; a strike from it to the finger; a Chieftain's call, beside it
+      if (C.type === 'spell') { const h = heroOf(0); if (held === 'blink' && h) { line3(INK, 6, [h.x, 6, h.z], [gx, 6, gz]); line3('#B98CFF', 3, [h.x, 6, h.z], [gx, 6, gz]); } ring3(gx, gz, C.r + pulse, INK, 9, .8); ring3(gx, gz, C.r + pulse, '#9FD0FF', 5, 1); }
+      else { const h = heroOf(0), E = ELS[champEl[0]];      // a blast or power-up round your champion; a strike from it to the finger; a Chieftain's call, beside it
         if (h && h.el === 5) { ring3(h.x, h.z, 70 + pulse, INK, 9, .8); ring3(h.x, h.z, 70 + pulse, E.col, 5, 1); }
         else if (h && C.k === 1) { line3(INK, 6, [h.x, 6, h.z], [gx, 6, gz]); line3(E.col, 3, [h.x, 6, h.z], [gx, 6, gz]); ring3(gx, gz, 30 + pulse, INK, 9, .8); ring3(gx, gz, 30 + pulse, E.col, 5, 1); }
         else if (h) { const rr = C.k ? 40 : h.el === 4 ? 170 : 150; ring3(h.x, h.z, rr + pulse, INK, 9, .8); ring3(h.x, h.z, rr + pulse, E.col, 5, 1); } }
     }
-    if (sum) { const s = 1.05*U, r = {x: sum.x - 27*s, y: sum.y - 82*s, w: 54*s, h: 66*s}; drawCard(held, r, true, 1); }
-    if (toast && T - toast.t < 1.4) { c.globalAlpha = clamp((1.4 - (T - toast.t))*3, 0, 1); tag(toast.s, W/2, L.y - 16*u); c.globalAlpha = 1; }
+    if (sum && hyp(sum.x - sum.x0, sum.y - sum.y0) > 14*u) drawSlot(held, sum.x, sum.y - 46*u, 30*u, champEl[0], 1, true);      // the one you're dragging, just above your finger
+    if (toast && T - toast.t < 1.4) { c.globalAlpha = clamp((1.4 - (T - toast.t))*3, 0, 1); tag(toast.s, W/2, H - BAR - 16*u); c.globalAlpha = 1; }
   }
   if (play && !round) {                                              // nothing written over the fighters: a reminder or two, just above the bar, until you've got the hang of it
     const n = F.filter(f => !f.team).length,
-          hint = H < 430 && W > H && fightT < 10 ? ['Turn your phone upright for a bigger field.'] : !n ? ['Your champion is on its way.'] : moves < 10 ? ['Tap to jump. Hold still for battle stance,', 'then swipe to swing, or pull back to guard.'] : null;
+          hint = H < 430 && W > H && fightT < 10 ? ['Turn your phone upright for a bigger field.'] : !n ? ['Your champion is on its way.'] : moves < 10 ? ['Drag the circle below to walk, tap it to jump.', 'Hold it still, then swipe to swing,', 'or pull back to guard.'] : null;
     c.globalAlpha = .92; if (hint) lines(hint, H - BAR - 14*u - (hint.length - 1)*Math.min(16*u, W/27)*1.25); c.globalAlpha = 1;
   } else if (watch && mode === 'fight') { c.globalAlpha = .85; lines(['Tap anywhere to stop watching'], H - 12*u); c.globalAlpha = 1; }
   if (splash && splash.t < 1.4) {
@@ -2221,8 +2238,6 @@ function draw() {
     c.globalAlpha = splash.t > 1 ? (1.4 - splash.t)/.4 : 1; c.font = '800 ' + sz + 'px ' + DISP; c.textAlign = 'center';
     c.lineWidth = sz*.16; c.strokeStyle = BOARD; c.strokeText(splash.s, W/2, H*.36, W*.9); c.fillStyle = splash.col || GORSE; c.fillText(splash.s, W/2, H*.36, W*.9); c.globalAlpha = 1;
   }
-  c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 4;            // faint trace of your drag
-  for (const p of TP.values()) if (p.max >= 16) { c.beginPath(); c.moveTo(p.ax, p.ay); c.lineTo(p.x, p.y); c.stroke(); }
 }
 
 // ---------- online: two phones, one match ----------
@@ -2232,7 +2247,7 @@ function draw() {
 // 30 a second, 4 KiB at most), which anyone the game is shared with may send. A dropped update costs a moment of smoothness, never the match:
 // the host always sends the whole picture, and the guest keeps repeating its moves until the host says it has them.
 // ponytail: the host's player reacts a round trip faster than the guest's. Predict the guest's own pick on its phone if that ever matters.
-const VER = 17, KN = Object.keys(KINDS), ST = ['free', 'atk', 'dodge', 'lunge', 'hold', 'held', 'block', 'rag', 'up', 'rise', 'dead', 'parry', 'charge', 'pin'], hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : undefined,
+const VER = 18, KN = Object.keys(KINDS), ST = ['free', 'atk', 'dodge', 'lunge', 'hold', 'held', 'block', 'rag', 'up', 'rise', 'dead', 'parry', 'charge', 'pin'], hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : undefined,
       WAVE = ['sine', 'square', 'sawtooth', 'triangle'], num = v => typeof v === 'number' && isFinite(v) ? v : 0, arr = v => Array.isArray(v) ? v : [],
       r0 = v => Math.round(v), r2 = v => Math.round(v*100)/100, swapCol = c => c === YEL ? BLUE : c === BLUE ? YEL : c;
 // stage: idle, look (queued in the lobby), join (paired, waiting for the match to start), play (in a match or on its result screen)
@@ -2269,13 +2284,13 @@ async function netJoin(me, mate) {                                   // a privat
   if (err === 'not_permitted') { netQuit(); return netSay("Online matches aren't open to you here. Ask whoever shared the game with you."); }
   if (!r) return netBack("Couldn't start that match. Trying again…", 3000);
   NET.r = r; NET.offs = [r.onPeers(netPeers, () => netGone('Lost touch with your rival'))];
-  NET.mine = [...SV.deck]; r.presence({v: VER, cards: NET.mine, el: SV.el, re: 0}).catch(() => {});      // the deck we bring, kept for the whole match
+  NET.mine = [...SV.deck]; r.presence({v: VER, cards: NET.mine, el: SV.el, re: 0}).catch(() => {});      // the set we bring, kept for the whole match
 }
 function netBack(msg, wait = 0) {                                     // back in the queue, keeping our place in it
   netDrop(); NET.stage = 'look'; NET.calm = performance.now() + wait; if (ROOM) ROOM.presence({nh: {v: VER, look: NET.lookT}}).catch(() => {}); netSay(msg);
   setTimeout(pair, wait);
 }
-function netPeers() {                                                // the match room changed: the rival's deck, moves or picture
+function netPeers() {                                                // the match room changed: the rival's set, moves or picture
   const r = NET.r; if (!r) return;
   const them = r.peers().find(p => p.peer === NET.mate && !p.sameTab), P = them && them.presence;
   if (!them) { if (NET.stage === 'play' && !NET.lost) NET.lost = performance.now(); return; }
@@ -2313,8 +2328,8 @@ function netRematch() {
 }
 
 // ----- host -----
-function netStart() {                                                // a fresh match: the guest brings their own champion and deck
-  const P = NET.them; NET.cards2 = okDeck(P.cards) ? [...P.cards] : null; NET.el2 = ELS[P.el] ? P.el : 0;
+function netStart() {                                                // a fresh match: the guest brings their own champion and set
+  const P = NET.them; NET.cards2 = okSet(P.cards) ? [...P.cards] : null; NET.el2 = ELS[P.el] ? P.el : 0;
   Object.assign(NET, {stage: 'play', on: true, mn: NET.mn + 1, ack: 0, msg: [0, ''], re: 0, k: 0, sp: null, fn: null, spO: null, fnO: null, lag: .25}); NET.ev.length = NET.evN = 0;
   if (ROOM) ROOM.presence({nh: {v: VER, busy: 1}}).catch(() => {});
   begin(false);
@@ -2331,8 +2346,8 @@ function netApply() {                                                // every ti
       NET.lag = clamp(Math.max(NET.lag*.85 + (T - at)*.15, (T - at)*.9), .05, .45); rsel.touchT = T;      // how far behind the guest's moves arrive: quick to rise, slow to fall
       if (!settle(rsel, q)) rsel.q = q;
     }
-    else if (k === 'c' && hands[1] && Number.isInteger(a) && a >= 0 && a < hands[1].hand.length) {
-      const why = play(1, a, clamp(num(b), -AR.hw, AR.hw), clamp(num(d), -AR.hd, AR.hd));
+    else if (k === 'c' && hands[1] && Number.isInteger(a) && a >= 0 && a < hands[1].d.length) {      // a power or ability: where they dragged it, or (a tap) on whoever they're fighting
+      const [x, z] = b === undefined ? autoAim(1, hands[1].d[a]) : [clamp(num(b), -AR.hw, AR.hw), clamp(num(d), -AR.hd, AR.hd)], why = play(1, a, x, z);
       if (why) NET.msg = [NET.msg[0] + 1, why];
     }
   }
@@ -2346,8 +2361,8 @@ function netSend() {                                                 // the whol
   if (splash !== NET.spO) { NET.spO = splash; if (splash) NET.sp = [(NET.sp ? NET.sp[0] : 0) + 1, splash.s, splash.col || 0]; }
   if (fin !== NET.fnO) { NET.fnO = fin; if (fin) NET.fn = [(NET.fn ? NET.fn[0] : 0) + 1, r0(fin.x), r0(fin.y), r0(fin.z), fin.col || 0]; }
   const H1 = hands[1];
-  const s = {v: VER, mn: NET.mn, t: Math.round(T*1000)/1000, sc: [...score], lv: [...lives], ck: Math.round(clock*10)/10, ov: over ? over.w : -2, e: r2(energy[1]),
-    hd: H1 ? [...H1.hand, H1.queue[0]] : [], sl: rsel ? rsel.id : -1, ak: NET.ack, mg: NET.msg, sk: r0(shake), fx: r2(flash), sp: NET.sp, fn: NET.fn,
+  const s = {v: VER, mn: NET.mn, t: Math.round(T*1000)/1000, sc: [...score], lv: [...lives], ck: Math.round(clock*10)/10, ov: over ? over.w : -2,
+    hd: H1 ? H1.cd.map(r2) : [], sl: rsel ? rsel.id : -1, ak: NET.ack, mg: NET.msg, sk: r0(shake), fx: r2(flash), sp: NET.sp, fn: NET.fn,
     f: F.filter(f => f.state !== 'dead').map(f => {
       const row = [f.id, f.team, KN.indexOf(f.kind), ST.indexOf(f.state),
         (f.frozen > 0) | (f.pow >= 100) << 1 | (f.rage > 0) << 2 | (f.inv > 0) << 3 | (f.stun > .5) << 4 | f.ko << 5 | (f.shotCD < .3 && f.state !== 'atk') << 6 | (f.burn > 0) << 7 | (f.psn > 0) << 8 | !!f.buff << 9 | (f.crit > 0) << 10 | (f.comet > 0) << 11 | (rsel && live(rsel) && f.team !== rsel.team && aimed(f, rsel)) << 12 | (f.state === 'block' && f.gd < .35) << 13 | Math.round(f.pow*.06) << 14 | !!f.pinFlat << 17 | !!f.hole << 18,      /* an attack on its way to the guest's pick */
@@ -2377,9 +2392,9 @@ function netRecv(s) {                                                // the host
   let d; try { d = flipSnap(s); } catch (_) { return; }              // a garbled picture: skip it, the next one will do
   if (!NET.buf.length) NET.pt = d.t - .07;
   NET.lastT = d.t; NET.lastAt = performance.now(); NET.buf.push(d); if (NET.buf.length > 8) NET.buf.shift();
-  const sc = arr(s.sc), lv = arr(s.lv); score[0] = num(sc[1]) | 0; score[1] = num(sc[0]) | 0; if (lv.length === 2) { lives[0] = clamp(num(lv[1]) | 0, 0, LIVES); lives[1] = clamp(num(lv[0]) | 0, 0, LIVES); } clock = num(s.ck); energy[0] = clamp(num(s.e), 0, EMAX);
-  const hd = arr(s.hd).map(v => num(v) | 0);                         // the hand (your champion's slot first), then the next card
-  if (hd.length === 6 && hd.every(v => v >= 0 && v <= DECK)) { if (NET.pend && hd.slice(0, -1).join() !== NET.pend.h) NET.pend = null; hands[0] = {d: ['hero', ...NET.mine], lock: true, hand: hd.slice(0, -1), queue: [hd.at(-1)]}; }
+  const sc = arr(s.sc), lv = arr(s.lv); score[0] = num(sc[1]) | 0; score[1] = num(sc[0]) | 0; if (lv.length === 2) { lives[0] = clamp(num(lv[1]) | 0, 0, LIVES); lives[1] = clamp(num(lv[0]) | 0, 0, LIVES); } clock = num(s.ck);
+  const hd = arr(s.hd).map(v => clamp(num(v), 0, 99));                // how far each of your powers and abilities has left to recharge
+  if (hd.length === 4 && okSet(NET.mine)) { if (NET.pend && hd[NET.pend.i] > 0) NET.pend = null; hands[0] = {d: NET.mine, cd: hd}; }
   NET.slId = num(s.sl);
   const ak = num(s.ak); while (NET.out.length && NET.out[0][0] <= ak) NET.out.shift();
   if (Array.isArray(s.mg) && num(s.mg[0]) > NET.mg) { NET.mg = num(s.mg[0]); toast = {s: String(s.mg[1]).slice(0, 40), t: T}; nope = T + .5; nopeSlot = NET.pend ? NET.pend.i : 0; NET.pend = null; }
@@ -2407,7 +2422,7 @@ function flipSnap(s) {                                               // turn the
   return {t: num(s.t), f, fm, sh: arr(s.sh).filter(Array.isArray).map(q => [SHOTK[q[0]] || 'arrow', -num(q[1]), num(q[2]), -num(q[3]), -num(q[4]), num(q[5]), -num(q[6])])};
 }
 function guestTick(rdt) {                                            // instead of a world tick: play the host's pictures back a moment behind, smoothly
-  T += rdt; NET.pt += rdt; if (heroOf(0)) backT[0] = T + BACK;      // (for the countdown on your champion's card while it's down)
+  T += rdt; NET.pt += rdt; if (heroOf(0)) backT[0] = T + BACK;      // (for the countdown in your circle while it's down)
   const b = NET.buf, last = b[b.length - 1];
   if (last) {
     NET.pt = clamp(NET.pt, last.t - .3, last.t - .07);
@@ -2461,8 +2476,8 @@ function netFire(e) {                                                // a sound 
 // what our player does goes to the host turned back round: their x and z are minus ours
 function netCmd(c) { NET.out.push([++NET.seq, ...c]); if (NET.out.length > 30) NET.out.shift(); }
 function order(f, q) { const at = q.at0 ?? (NET.g ? NET.pt : T); if (NET.g) netCmd(q.k === 'tap' ? ['t', r2(at)] : ['f', r2(-q.x), r2(-q.z), r2(at), q.hold ? 1 : 0]); else { q.at = at; if (!settle(f, q)) f.q = q; } }      // a move carries when it was made (on a guest, by the host's clock), for timing
-function netPlay(i, x, z) { netCmd(['c', i, r0(-x), r0(-z)]); NET.pend = {i, h: hands[0].hand.join(), t: T}; }
-const pending = i => NET.g && NET.pend && NET.pend.i === i && T - NET.pend.t < 1;      // a card we've played that the host hasn't taken yet
+function netPlay(i, x, z) { netCmd(x === undefined ? ['c', i] : ['c', i, r0(-x), r0(-z)]); NET.pend = {i, t: T}; }      // (no place: the host aims it)
+const pending = i => NET.g && NET.pend && NET.pend.i === i && T - NET.pend.t < 1;      // one we've used that the host hasn't taken yet
 function netInput() {                                                // our pick's stick and grip, plus every move the host hasn't confirmed
   const f = sel, k = f && f.ctl, on = !!f && [...TP.values()].some(p => p.f === f),
         m = k ? [r2(-k.mx) || 0, r2(-k.mz) || 0, k.hold ? 1 : 0, on ? 1 : 0, k.def ? 1 : 0] : [0, 0, 0, 0, 0],
@@ -2509,16 +2524,16 @@ function showEnd(why, cut) {                                         // the resu
   $('end').hidden = false; (why ? $('back') : $('again')).focus();
 }
 
-// ----- what you've got: gold, trophies, champions, cards, your deck. Kept in your Claude account when it can be, and in this browser too -----
+// ----- what you've got: gold, trophies, champions, abilities, your set. Kept in your Claude account when it can be, and in this browser too -----
 const LV = [.3, .5, .65], CHAMP_COST = [0, 0, 0, 0, 0, 0], WIN_GOLD = [30, 50, 80, 60], LOSE_GOLD = [10, 15, 25, 20], CHEST = 4*3600e3;      // Easy, Normal, Hard, online
-const SAVE0 = {n: 0, gold: 300, cups: 0, champs: ELS.map((_, i) => i), cards: [...SPELLS], deck: ['m0', 'm1', 'm2', 'bomb', 'arrows'], el: 0, skill: .3, chest: 0};      // while testing: every champion and card, free
+const SAVE0 = {n: 0, gold: 300, cups: 0, champs: ELS.map((_, i) => i), cards: [...SPELLS], deck: ['m0', 'm1', 'bomb', 'arrows'], el: 0, skill: .3, chest: 0};      // while testing: every champion and ability, free. deck: your set, two powers then two abilities
 function clean(s) {                                                  // a save as read back: anything missing or odd falls back to the start
   s = s && typeof s === 'object' ? s : {}; const n = v => Number.isFinite(v) && v >= 0 ? Math.floor(v) : null, arr = v => Array.isArray(v) ? v : [];
   const champs = [...new Set([...SAVE0.champs, ...arr(s.champs).filter(i => Number.isInteger(i) && ELS[i])])].sort((a, b) => a - b),
         cards = [...new Set([...SAVE0.cards, ...arr(s.cards).filter(id => SPELLS.includes(id))])], deck = arr(s.deck),
-        own = id => /^m[012]$/.test(id) || cards.includes(id);
+        own = id => POWERS.includes(id) || cards.includes(id), two = (ids, more) => [...new Set([...deck.filter(id => ids.includes(id) && own(id)), ...more])].slice(0, 2);      // (an old five-card deck keeps its first two powers and abilities)
   return {n: n(s.n) ?? 0, gold: n(s.gold) ?? SAVE0.gold, cups: n(s.cups) ?? 0, chest: n(s.chest) ?? 0, champs, cards,
-    deck: okDeck(deck) && deck.every(own) ? [...deck] : [...SAVE0.deck], el: champs.includes(s.el) ? s.el : champs[0], skill: LV.includes(s.skill) ? s.skill : .3};
+    deck: [...two(POWERS, POWERS), ...two(SPELLS, SAVE0.deck.slice(2))], el: champs.includes(s.el) ? s.el : champs[0], skill: LV.includes(s.skill) ? s.skill : .3};
 }
 let SV = clean((() => { try { return JSON.parse(localStorage.getItem('nh-save')); } catch (_) { return null; } })()), saveDoc = null, saving = Promise.resolve();
 function keep() {                                                    // after every change: a count goes up, so the newer of two saves wins
@@ -2570,40 +2585,40 @@ const lv = [...document.querySelectorAll('.lvl button')];
 const setSkill = v => { skill = v; for (const b of lv) b.setAttribute('aria-pressed', +b.dataset.s === v); };
 for (const b of lv) b.onclick = () => { setSkill(+b.dataset.s); SV.skill = skill; keep(); };
 
-// ----- Deck: your champion, and which five cards you bring -----
-const owns = id => id === 'hero' || /^m[012]$/.test(id) || SV.cards.includes(id);
-const cardNm = (id, el) => { const C = CARDS[id]; return C.hero ? ELS[el].name : C.type === 'move' ? ELS[el].moves[C.k] : C.name; },
-      cardTx = (id, el) => { const C = CARDS[id]; return C.hero ? 'Your champion, ' + ELS[el].name + '. It has its own slot in your bar, and comes back by itself a few seconds after it falls. Each champion has three lives.' : C.type === 'move' ? ELS[el].txt[C.k] + ' Needs ' + ELS[el].name + ' on the hill.' : C.txt; };
-function paintCard(cv2, id) {                                       // the play bar's own card art, painted onto a little canvas
-  const S = 4, keep2 = [c, U]; cv2.width = 54*S; cv2.height = 66*S; c = cv2.getContext('2d'); c.scale(S, S); U = 1;
-  drawCard(id, {x: 1.5, y: 1.5, w: 51, h: 63}, true, 1, false, SV.el); [c, U] = keep2;
+// ----- Deck: your champion, and your set: which two of its powers and which two abilities you bring -----
+const owns = id => POWERS.includes(id) || SV.cards.includes(id), kindOf = id => POWERS.includes(id) ? 'power' : 'ability';
+const cardNm = (id, el) => { const C = CARDS[id]; return C.type === 'move' ? ELS[el].moves[C.k] : C.name; },
+      cardTx = (id, el) => { const C = CARDS[id]; return (C.type === 'move' ? ELS[el].txt[C.k] + ' Needs ' + ELS[el].name + ' on the hill.' : C.txt) + ' Recharges in ' + C.cd + ' seconds.'; };
+function paintSlot(cv2, id) {                                       // the button's own badge, painted onto a little canvas
+  const S = 4, keep2 = [c, U]; cv2.width = cv2.height = 60*S; c = cv2.getContext('2d'); c.scale(S, S); U = 1;
+  drawSlot(id, 30, 30, 26, SV.el, 1, true); [c, U] = keep2;
 }
-let pick = null;                                                     // the card tapped first, waiting for the one to swap it with
-function cardBtn(id, at) {                                           // at: where it sits in your deck, or -1
-  const C = CARDS[id], b = document.createElement('button'), art = document.createElement('canvas'), mine = owns(id);
-  b.className = 'card' + (mine ? '' : ' locked'); b.dataset.id = id; paintCard(art, id); b.append(art);
-  if (id !== 'hero' && mine) b.setAttribute('aria-pressed', pick === id);
-  b.setAttribute('aria-label', cardNm(id, SV.el) + ', ' + C.cost + ' Mana' + (id === 'hero' ? ', always in your bar' : at >= 0 ? (at < 4 ? ', starts in your hand' : ', comes next') : mine ? '' : ', in the Shop for ' + C.price + ' gold'));
-  if (id === 'hero' || !mine) b.insertAdjacentHTML('beforeend', '<span class="tag stk" aria-hidden="true"><svg class="lockic"><use href="#i-lock"/></svg></span>');      // its own slot; or not yours yet (tap it for the price)
+let pick = null;                                                     // the one tapped first, waiting for the one to swap it with
+function cardBtn(id, at) {                                           // at: where it sits in your set, or -1
+  const C = CARDS[id], b = document.createElement('button'), art = document.createElement('canvas'), nm = document.createElement('span'), mine = owns(id);
+  b.className = 'card' + (mine ? '' : ' locked'); b.dataset.id = id; paintSlot(art, id); nm.className = 'nm'; nm.textContent = cardNm(id, SV.el); b.append(art, nm);
+  if (mine) b.setAttribute('aria-pressed', pick === id);
+  b.setAttribute('aria-label', cardNm(id, SV.el) + ', ' + kindOf(id) + (at >= 0 ? ', in your set' : mine ? '' : ', in the Shop for ' + C.price + ' gold'));
+  if (!mine) b.insertAdjacentHTML('beforeend', '<span class="tag stk" aria-hidden="true"><svg class="lockic"><use href="#i-lock"/></svg></span>');      // not yours yet (tap it for the price)
   b.onclick = () => tapCard(id); return b;
 }
 function drawDeck() {
   const had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
   $('cards').textContent = $('coll').textContent = '';
-  $('cards').append(cardBtn('hero', -1), ...SV.deck.map((id, i) => cardBtn(id, i)));
-  $('coll').append(...['m0', 'm1', 'm2', ...SPELLS].filter(id => !SV.deck.includes(id)).map(id => cardBtn(id, -1)));
+  $('cards').append(...SV.deck.map((id, i) => cardBtn(id, i)));
+  $('coll').append(...[...POWERS, ...SPELLS].filter(id => !SV.deck.includes(id)).map(id => cardBtn(id, -1)));
   if (had) { const b = document.querySelector('.card[data-id="' + had + '"]'); if (b) b.focus({preventScroll: true}); }
 }
 function tapCard(id) {
   const C = CARDS[id], nm = x => cardNm(x, SV.el), say = (h, t) => { const p = $('cardTxt'), b = document.createElement('b'); b.textContent = h; p.textContent = ''; p.append(b, ' ' + t); };
   const d = SV.deck, i = pick ? d.indexOf(pick) : -1, j = d.indexOf(id);
-  if (id === 'hero' || !owns(id) || !pick || pick === id || i < 0 && j < 0) {      // a first tap (or a second on the same card): what it does
-    pick = id === 'hero' || !owns(id) || pick === id ? null : id;
-    say(nm(id) + '.', cardTx(id, SV.el) + (!owns(id) ? ' Get it in the Shop for ' + C.price + ' gold.' : pick ? ' Now tap the card to swap it with.' : ''));
-  } else {                                                           // a second: swap them, in the deck or in from the pile
+  if (!owns(id) || !pick || pick === id || i < 0 && j < 0 || kindOf(pick) !== kindOf(id)) {      // a first tap (or a second on the same one, or on one of the other kind): what it does
+    pick = !owns(id) || pick === id ? null : id;
+    say(nm(id) + '.', cardTx(id, SV.el) + (!owns(id) ? ' Get it in the Shop for ' + C.price + ' gold.' : pick ? ' Now tap the ' + kindOf(id) + ' to swap it with.' : ''));
+  } else {                                                           // a second, of the same kind: swap them, in your set or in from the rest
     const a = pick; pick = null;
     if (i >= 0 && j >= 0) { [d[i], d[j]] = [d[j], d[i]]; say('Swapped.', nm(a) + ' and ' + nm(id) + ' changed places.'); }
-    else { if (i >= 0) d[i] = id; else d[j] = a; const inn = i >= 0 ? id : a, out = i >= 0 ? a : id; say(nm(inn) + ' is in.', nm(out) + ' is out of your deck.'); }
+    else { if (i >= 0) d[i] = id; else d[j] = a; const inn = i >= 0 ? id : a, out = i >= 0 ? a : id; say(nm(inn) + ' is in.', nm(out) + ' is out of your set.'); }
     keep(); chime(660);
   }
   drawDeck();
@@ -2625,7 +2640,7 @@ const finName = E => E.fin[0] + E.fin.slice(1).toLowerCase();
 for (const E of ELS) row($('fins'), E.name + ': ' + finName(E), E.ftxt);      // How to play lists every finisher
 function setEl(i) { SV.el = i; pick = null; keep(); paintEls(); paintChamp(); drawDeck(); chime(520); }
 
-// ----- Shop: champions and spells for gold, and a free chest every few hours -----
+// ----- Shop: champions and abilities for gold, and a free chest every few hours -----
 const shopSay = s => { $('shopMsg').textContent = s; };
 const hm = ms => { const m = Math.ceil(ms/60000), h = Math.floor(m/60); return (h ? h + ' h ' : '') + (m % 60) + ' min'; };
 function paintChest() { const left = SV.chest + CHEST - Date.now(); $('chestBtn').disabled = left > 0; $('chestTxt').textContent = left > 0 ? 'Next one in ' + hm(left) : 'Ready to open'; }
@@ -2649,16 +2664,17 @@ function drawShop() {
     it.querySelector('b').textContent = E.name; it.querySelector('small').textContent = E.el + ': ' + list(E.moves);
     it.append(SV.champs.includes(i) ? owned() : buyBtn(CHAMP_COST[i], E.name, () => { SV.champs.push(i); SV.champs.sort((a, b) => a - b); return E.name + ' joins your side. Pick it on the Deck page.'; })); ch.append(it); });
   for (const id of SPELLS) { const C = CARDS[id];
-    const it = document.createElement('div'), art = document.createElement('canvas'), b = document.createElement('b'); it.className = 'item'; paintCard(art, id); b.textContent = C.name; it.append(art, b);
-    it.append(SV.cards.includes(id) ? owned() : buyBtn(C.price, C.name, () => { SV.cards.push(id); return C.name + ' is yours. Put it in your deck on the Deck page.'; })); cs.append(it); }
+    const it = document.createElement('div'), art = document.createElement('canvas'), b = document.createElement('b'); it.className = 'item'; paintSlot(art, id); b.textContent = C.name; it.append(art, b);
+    it.append(SV.cards.includes(id) ? owned() : buyBtn(C.price, C.name, () => { SV.cards.push(id); return C.name + ' is yours. Put it in your set on the Deck page.'; })); cs.append(it); }
   paintChest();
 }
 
 // ----- finding a match: a wait while it looks, the opponent it found, then the battle -----
 const foe = {name: 'CPU', el: 0, cups: 0};                           // who the computer is playing as this match
 const NAMES = ['Hamish', 'Morag', 'Callum', 'Isla', 'Angus', 'Fiona', 'Rab', 'Kirsty', 'Dougal', 'Ailsa', 'Fergus', 'Eilidh', 'Lachie', 'Mhairi', 'Euan', 'Shona'];
-const TIPS = ['Keep your finger down and saw it side to side: the blade goes back and forth with it.', 'Pull back just as the red arc closes to parry a stab.', 'A side of their circle lights up red? Slash the same way to knock their swing aside.', 'Pull back to guard: your blade bats fireballs, arrows and bombs aside.', 'Take one of their lives and your health comes all the way back.',
-  'Three big blows fill the crit bar. Then how you swing decides the crit.', 'A Gust near the edge can throw them right off the hill.', 'Snare them, then swing: dazed and caught with a full crit bar, they get a backflip stab.',
+const TIPS = ['Keep your thumb down on the circle and saw it side to side: the blade goes back and forth with it.', 'When a blow is coming, a part of your circle pulses pink. Swipe toward it as the arc closes.', 'Pink at the back of your circle? Pull back to parry the stab.',
+  'Pull back to guard: your blade bats fireballs, arrows and bombs aside.', 'Take one of their lives and your health comes all the way back.', 'Three big blows fill the crit bar. Then how you swing decides the crit.',
+  'A Gust near the edge can throw them right off the hill.', 'Snare them, then swing: dazed and caught with a full crit bar, they get a backflip stab.', 'Tap a power or ability to use it on whoever you\u2019re fighting. Drag it onto the hill to aim it.',
   'Overhead cuts wear a block down fastest.', 'Knocked off the edge? Swipe back toward the hill for your second jump.'];
 let mmT0 = 0, mmWait = 0, mmTick = 0, mmGo = 0, mmNet = false;
 function openMM(net) {
@@ -2700,7 +2716,7 @@ function frame(ms) {
 }
 function fit() {
   dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr;
-  U = clamp(Math.min(W, H)/390, 1, 1.5); BAR = 122*U; TOP = 54*U; fl = 3.2*Math.min(W, H*.6);      // a long lens: the far end of the field stays readable
+  U = clamp(Math.min(W, H)/390, 1, 1.5); BAR = 174*U; TOP = 54*U; fl = 3.2*Math.min(W, H*.6);      // a long lens: the far end of the field stays readable
   if (!$('menu').hidden) pagesEl.scrollTo({left: $(cur).offsetLeft}); if (AR) aim();
 }
 addEventListener('resize', fit); fit();
