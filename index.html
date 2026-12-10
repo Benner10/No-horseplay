@@ -325,7 +325,7 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
       <dt>Your circle</dt><dd>The circle under your champion has four parts, turned the way it faces: front, back, and a side each side. In battle stance, the part your finger is heading for lights up, and when you swing, the part your swing goes to.</dd>
       <dt>Swipe ahead</dt><dd>Stab, lighting the front: a lunge that drives them back. Ahead is the way your champion faces, which is toward whoever it's fighting once they're close.</dd>
       <dt>Swipe to the side</dt><dd>Slash that way, lighting that side. Saw your finger from side to side, without lifting it, and the blade goes back and forth with it, up to three swings in a row before you settle. A swing carries you in to whoever is close. Pull back as it follows through and you're straight onto guard.</dd>
-      <dt>Pull back</dt><dd>Guard, lighting the back. Draw your finger back, away from the way you face, and keep it there. Your champion turns to meet whoever is attacking and puts its blade in the way, and the glow turns white. Every blow you block wears your guard down, and if it wears through you're left dazed. Your blade bats arrows, fireballs, poison, ice and bombs aside too, and holds off a blast in front of you. Move your finger ahead or across again and you're straight back to swinging.</dd>
+      <dt>Pull back</dt><dd>Guard, lighting the back. Draw your finger back, away from the way you face, and keep it there. Your champion turns to meet whoever is attacking and puts its blade in the way, and the glow turns white. Every blow you block wears your guard down: three cuts in a row, or two big blows, break it. Broken, you're dazed for a moment and can't guard again for about two seconds. It mends once nothing has hit it for two seconds. Your blade bats arrows, fireballs, poison, ice and bombs aside too, and holds off a blast in front of you. Move your finger ahead or across again and you're straight back to swinging.</dd>
       <dt>Drag slowly</dt><dd>Edge that way, still in battle stance.</dd>
     </dl>
     <h3>Reading a fight</h3>
@@ -669,12 +669,12 @@ function swat(v, s) {                                                // a shot m
 }
 function blocked(v, a, dx, dz, att) {                                // the blow meets the raised blade: sparks where they meet, both jolted apart, and the block wears down. Worn through, it breaks: dazed and wide open
   const h = v.P[4], d = v.bd, x = h.x + d[0]*26, y = h.y + d[1]*26, z = h.z + d[2]*26, big = !!a.rag, seen = ours(v) || (att && ours(att));
-  v.gd -= (a.nudge ? .05 : big ? .34 : .14)*(att && (att.el === 1 && v.burn > 0 || att.buff && att.buff.e === 4) ? 2 : 1); v.bounce = T; v.vx = dx*(big ? 210 : 120); v.vz = dz*(big ? 210 : 120); if (!a.nudge) jolt(v, dx, dz, big ? .75 : .45, .24);      // fire melts a guard, and Stone cracks it. The blow knocks the guard back
+  v.gdT = T; v.gd -= (a.nudge ? .08 : big ? .6 : .4)*(att && (att.el === 1 && v.burn > 0 || att.buff && att.buff.e === 4) ? 2 : 1); v.bounce = T; v.vx = dx*(big ? 210 : 120); v.vz = dz*(big ? 210 : 120); if (!a.nudge) jolt(v, dx, dz, big ? .75 : .45, .24);      // fire melts a guard, and Stone cracks it. The blow knocks the guard back
   if (att && a.reach) gain(att, -12);                                // a blow that's blocked costs its striker some of its crit bar; parried or dodged, more
   if (att && !a.nudge && up(att)) { att.bounce = T; att.stun = Math.max(att.stun, big ? .26 : .3); att.q = null; att.ls = 0; att.tg = null; att.vx = -dx*150; att.vz = -dz*150; jolt(att, -dx, -dz, .5, .28); }
   puff(x, y, z, a.nudge ? 5 : 10, WHITE, 600, 400, .22); puff(x, y, z, a.nudge ? 3 : 8, SPARK, 520, 300, .28);
   clang(a.nudge ? .1 : .18); if (!a.nudge) snd(120, .18, .2, 'triangle', 55);
-  if (v.gd <= 0) { v.gd = 0; v.state = 'free'; v.t = 0; v.stun = .9; v.q = null; rings.push({x: v.x, z: v.z, r: 10, m: 70, t: 0, col: bladeCol(v)}); puff(x, y, z, 16, SPARK, 700, 500, .4); clang(.3); snd(90, .4, .35, 'sawtooth', 35, 3000); }
+  if (v.gd <= 0) { v.gd = 0; v.gbT = T; v.gdT = T - 2; v.state = 'free'; v.t = 0; v.stun = 1; v.q = null; if (seen) pops.push({s: 'Guard broken', f: v, t: 0}); rings.push({x: v.x, z: v.z, r: 10, m: 70, t: 0, col: bladeCol(v)}); puff(x, y, z, 16, SPARK, 700, 500, .4); clang(.3); snd(90, .4, .35, 'sawtooth', 35, 3000); }
   if (seen) { stop = Math.max(stop, .04); shake = Math.max(shake, big ? 6 : 3); }
 }
 const across = f => { const a = f.atk, c = Math.cos(f.cang); if (!a.dir || Math.abs(c) < .5) return null; const s = c > 0 ? 1 : -1; return [Math.cos(f.a)*s, -Math.sin(f.a)*s]; };      // which way a cut's blade sweeps across the field (none for a stab, or a cut straight up or down)
@@ -1508,7 +1508,7 @@ function stepF(f, o) {
   const k = f.ctl, P = f.P, def = k.hold && (auto(f) ? f.ai.blk > 0 : k.def);      // guarding: the computer when it means to, a player while the finger is pulled back
   for (const p of P) { p.rx = p.x; p.ry = p.y; p.rz = p.z; }       // last position, for smooth drawing between ticks
   f.bd0 = f.bd;
-  f.t += DT; f.inv -= DT; f.noGrab -= DT; f.comboT -= DT; f.ballCD -= DT; f.wallCD -= DT; f.crit -= DT; f.shotCD -= DT; f.rage -= DT; f.pop *= .88; f.gd = Math.min(1, f.gd + DT*(f.state === 'block' ? 0 : .3));      // a block wears down while it's held, and comes back when it isn't
+  f.t += DT; f.inv -= DT; f.noGrab -= DT; f.comboT -= DT; f.ballCD -= DT; f.wallCD -= DT; f.crit -= DT; f.shotCD -= DT; f.rage -= DT; f.pop *= .88; f.gd = Math.min(1, f.gd + DT*(f.state === 'block' || T - (f.gdT ?? -9) < 2 ? 0 : .35));      // the guard only mends once it's down and nothing has hit it for two seconds
   if (f.q && (f.q.t -= DT) < 0) f.q = null;
   if (f.state === 'rise') {                                          // climbing out of the floor of their own zone
     const u = Math.min(1, f.t/.6), L = pose(f), fx = Math.sin(f.a), fz = Math.cos(f.a); f.y = -92*(1 - u)*(1 - u);
@@ -1536,7 +1536,7 @@ function stepF(f, o) {
     else if (s === 'free' && k.hold && f.ground && !f.latch) {      // press and hold: grab whoever is there for the grabbing (down or frozen); otherwise, guard while the finger's pulled back
       const g = nearest(f, F.filter(e => e.team !== f.team && grabbable(e) && downed(e) && gap(f, e) < 88));
       if (g) { const d = gap(f, g) || 1; f.t = 0; f.latch = true; f.state = 'lunge'; f.gt = g; f.dx = (g.x - f.x)/d; f.dz = (g.z - f.z)/d; }
-      else if (armed(f) && def) { if (auto(f)) { f.state = 'block'; f.t = 0; } else guard(f); }      // (a player's guard can parry: see guard)
+      else if (armed(f) && def && T - (f.gbT ?? -9) > 2.2) { if (auto(f)) { f.state = 'block'; f.t = 0; } else guard(f); }      // (a player's guard can parry: see guard). Just broken, it can't come up again for a moment
     }
     else if (s === 'block') { if (!def) { f.state = 'free'; f.t = 0; } }      // the finger's back up (or off): guard down
     else if (s === 'parry' && f.t > PW && def && armed(f)) { f.state = 'block'; f.t = 0; }      // still guarding when the moment's gone: the parry becomes a block
@@ -1688,7 +1688,7 @@ function think(f, o) {
   }
   if (sweep && Math.abs(f.z) < 84 && r < .5 + s*.5) k.mz = f.z < 0 || (!f.z && !f.team) ? -1 : 1;     // wrecking ball incoming: clear its path
   else if (me && them && them !== me) { const cz = sgn(them[1] - me[1]); go(1, 0); if (f.ground && clear(ux, uz)) jump(ux, uz, true); else if (f.ground && clear(0, cz)) jump(0, cz, true); A.t += (1 - s)*.3; }      // they're on the other deck: jump across, straight over if the direct line would miss it
-  else if (!tame && armed(f) && f.ground && dist < 110 + ex && o.state === 'atk' && o.atk.reach && !o.atk.sa && f.gd > .6 && r < .1 + .3*s + (o.pow >= 100 ? .3 : 0)) { A.blk = .35 + R()*.4; A.t = .1; }      // they're swinging away up close: guard up (more so with their crit bar full)
+  else if (!tame && armed(f) && f.ground && dist < 110 + ex && o.state === 'atk' && o.atk.reach && !o.atk.sa && f.gd > .55 && r < .1 + .3*s + (o.pow >= 100 ? .3 : 0)) { A.blk = .35 + R()*.4; A.t = .1; }      // they're swinging away up close: guard up (more so with their crit bar full)
   else if (!tame && o.state === 'rag' && o.rg && dist < 200 && o.dmg > 20 && grabbable(o)) { go(dist > 50 ? 1 : 0, 0); k.hold = dist < 76; A.t = Math.min(A.t, .15); }      // pick up a downed fighter, to throw
   else if (!tame && o.state !== 'rag' && o.frozen > 0 && grabbable(o) && dist < 84 && r < .15 + .35*s) { k.hold = true; A.t = .3; }      // frozen: grab it
   else if (!tame && o.state !== 'rag' && open(o) && dist < CUTR && r < .35 + .45*s) { f.q = {k: 'flick', x: ux, z: uz, t: .2, cut: cut(f)}; A.t = .25; }      // dazed: cut them while they're open
@@ -1766,7 +1766,7 @@ cv.addEventListener('pointerdown', e => {
   sel.touchT = T;
   TP.set(e.pointerId, {f: sel, picked, x0: x, y0: y, ax: x, ay: y, x, y, rx: x, ry: y, rt: t, t0: t, lt: t, h: [[t, x, y]], max: 0, lock: false, hold: false});
 });
-const HOLDT = 110, HOLDR = 16, TAPT = 200;                           // a press counts as held (battle stance) once it's been down this long (ms) without straying this far (px); let go sooner than TAPT without moving, and it was a tap
+const HOLDT = 70, HOLDR = 20, TAPT = 200;                           // a press counts as held (battle stance) once it's been down this long (ms) without straying this far (px); let go sooner than TAPT without moving, and it was a tap
 const holdOn = (p, t) => { if (!p.hold && p.max < HOLDR && t - p.t0 > (p.picked ? 320 : HOLDT)) { p.hold = true; p.gx = p.x; p.gy = p.y; moves++; } };      // (a moment longer if that press also picked a fighter)
 cv.addEventListener('pointermove', e => {
   if (sum && sum.id === e.pointerId) { sum.x = e.clientX; sum.y = e.clientY; return; }
