@@ -2510,6 +2510,24 @@ function chime(f, at = 0) {                                          // a menu s
   if (!AC) return; const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f;
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .36);
 }
+// ----- menu music: one loop, under the menus, faded out for a fight -----
+let tuneAB = fetch('music/menu.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null), tune = null, pre0 = 0, song = null;
+function music() {                                                   // every frame: on the menus it plays, anywhere else it fades out
+  const on = !!AC && mode === 'menu';
+  if (on && !tune && tuneAB) {                                       // the first time there's sound: decode it, once
+    tuneAB.then(ab => ab && AC.decodeAudioData(ab)).then(b => { if (!b) return;
+      const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .01) i++;
+      pre0 = Math.max(0, i/b.sampleRate - 151/44100); tune = b; }).catch(() => {});      // pre0: any silence a decoder leaves before the first note (its first note is 151 samples in), so the loop stays seamless
+    tuneAB = null;
+  }
+  if (!tune || on === !!song) return;
+  const t = AC.currentTime;
+  if (on) { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = tune; s.loop = true; s.loopStart = pre0; s.loopEnd = pre0 + 2171077/44100;      // the loop's exact length: 2171077 samples at 44.1 kHz
+    g.gain.value = .45; s.connect(g); g.connect(AC.destination); s.start(t, pre0); song = {s, g}; }      // .45: how loud under the menus
+  else { song.g.gain.setTargetAtTime(0, t, .15); song.s.stop(t + 1); song = null; }
+}
+document.addEventListener('visibilitychange', () => { if (AC) (document.hidden ? AC.suspend() : AC.resume()).catch(() => {}); });      // off the page, every sound pauses; back on it, they carry on
+for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, audio, true);      // any tap can start sound, so the menu music starts on the first one
 function begin(w) {
   audio(); mmStop();
   watch = w === true; mode = 'fight'; over = splash = null; slow = 1; slowT = 0; fightT = 0; hubX = 0; cv.style.transform = ''; setArena(ai);
@@ -2723,7 +2741,7 @@ function frame(ms) {
   for (let i = slashes.length; i--;) if ((slashes[i].t += rdt) > (slashes[i].l || .3)) slashes.splice(i, 1);
   if (over && mode === 'fight' && (over.t += rdt) > 2.2) showEnd();
   if (!(mode === 'menu' && Math.abs(hubX) >= W - 2)) draw();         // (nothing to draw while Shop or Deck covers the hill)
-  requestAnimationFrame(frame);
+  music(); requestAnimationFrame(frame);
 }
 function fit() {
   dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr;
