@@ -319,13 +319,13 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
     <h3>Fighting</h3>
     <dl>
       <dt>Tap</dt><dd>Jump. Tap again in the air for a second jump, with a flip.</dd>
-      <dt>Swipe</dt><dd>Jump that way. In the air, swipe to move about.</dd>
+      <dt>Swipe</dt><dd>Jump that way. In the air near someone, a swipe their way or to the side swings at them, no holding needed: ahead, a leaping strike down on them; to the side, a cut. Away from everyone, a swipe in the air moves you about.</dd>
       <dt>Drag</dt><dd>Walk.</dd>
       <dt>Hold</dt><dd>Battle stance: put your finger down and keep it still for a moment. Both sides of the screen glow gold. Keep your finger down for the rest.</dd>
       <dt>Your circle</dt><dd>The circle under your champion has four parts, turned the way it faces: front, back, and a side each side. In battle stance, the part your finger is heading for lights up, and when you swing, the part your swing goes to.</dd>
       <dt>Swipe ahead</dt><dd>Stab, lighting the front: a lunge that drives them back. Ahead is the way your champion faces, which is toward whoever it's fighting once they're close.</dd>
       <dt>Swipe to the side</dt><dd>Slash that way, lighting that side. Saw your finger from side to side, without lifting it, and the blade goes back and forth with it, up to three swings in a row before you settle. A swing carries you in to whoever is close. Pull back as it follows through and you're straight onto guard.</dd>
-      <dt>Pull back</dt><dd>Guard, lighting the back. Draw your finger back, away from the way you face, and keep it there. Your champion turns to meet whoever is attacking and puts its blade in the way, and the glow turns white. Every blow you block wears your guard down: three cuts in a row, or two big blows, break it. Broken, you're dazed for a moment and can't guard again for about two seconds. It mends once nothing has hit it for two seconds. Your blade bats arrows, fireballs, poison, ice and bombs aside too, and holds off a blast in front of you. Move your finger ahead or across again and you're straight back to swinging.</dd>
+      <dt>Pull back</dt><dd>Guard, lighting the back. Draw your finger back, away from the way you face, and keep it there. Your champion turns to meet whoever is attacking and puts its blade in the way, and the glow turns white. Every blow you block costs stamina, the green bar under your crit bar, and so does every swing you make: three cuts in a row, or two big blows, can use it all up. Out of stamina, your guard breaks: you're dazed and wide open, the next sword blow on you is a crit, and you can't guard again for about two seconds. Stamina comes back once you stop spending it, slowly while your guard is up. Your blade bats arrows, fireballs, poison, ice and bombs aside too, and holds off a blast in front of you. Move your finger ahead or across again and you're straight back to swinging.</dd>
       <dt>Drag slowly</dt><dd>Edge that way, still in battle stance.</dd>
     </dl>
     <h3>Reading a fight</h3>
@@ -340,8 +340,8 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
     <h3>Grabs</h3>
     <p>Hold beside someone who is down or frozen to grab them, then swipe to throw them before they wriggle free.</p>
     <h3>The crit bar</h3>
-    <p>Under each side's lives is its champion's crit bar, in three parts. A big blow that lands (a stab, an overhead or rising cut, a riposte) fills a part. A quick cut across fills an eighth, and a parry or a dodge a sixth. Take a blow, or have yours blocked, parried or dodged, and it drains.</p>
-    <p>Three big blows in a row fill it: the bar flashes and the sword gleams. The next sword blow that lands is a crit, and how you swung decides which:</p>
+    <p>Under each side's lives is its champion's crit bar, in three parts, with its stamina under that. A big blow that lands (a stab, an overhead or rising cut, a riposte) fills half a part. A quick cut across, a parry or a dodge fills a little. Bombs and arrows don't fill it. Take a blow, or have yours blocked, parried or dodged, and it drains.</p>
+    <p>It takes about six big blows to fill. The hit that fills yours lands a little harder, and your phone buzzes. Then the next sword blow that lands is a crit. Break someone's guard and your next sword blow on them is a crit too, full bar or not. How you swung decides which:</p>
     <dl>
       <dt>Run through</dt><dd>A stab. The blade comes out of their back, holds, then is pulled back out, and they drop.</dd>
       <dt>Backflip stab</dt><dd>Any swing while they're dazed (just parried, snared, guard broken, or still reeling from a big blow). Over their head in a backflip, and into their back.</dd>
@@ -360,8 +360,8 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
       <li>Swing the same way over and over and the other side starts to read it.</li>
       <li>Arrows sting, but they never stop you. Block them, or jump and they can fly under you.</li>
       <li>Knocked off the edge? Swipe back towards the hill: your second jump can get you back.</li>
-      <li>Overhead cuts wear a block down fastest.</li>
-      <li>When the other side's sword gleams, its crit bar is full. Block or parry its next big blow.</li>
+      <li>Overhead and rising cuts take the most stamina to block. Swing wildly and you'll have none left to guard with.</li>
+      <li>Watch the other side's crit bar, top right. When it's full, its next sword blow is a crit: block or parry it.</li>
     </ul>
     <p class="credit">Ground photos: Poly Haven, CC0.</p>
   </div>
@@ -478,7 +478,8 @@ const downed = o => o.state === 'rag' || o.frozen > 0;           // there for th
 const gap = (a, b) => hyp(a.x - b.x, a.z - b.z);
 const foes = f => F.filter(o => o.team !== f.team && live(o));
 const nearest = (f, list) => { let b = null, bd = 1e9; for (const o of list) { const d = gap(f, o); if (d < bd) { bd = d; b = o; } } return b; };
-const ours = f => f === sel || f === rsel;                           // a player's pick (yours, or an online rival's): its fights get the freeze-frames and the shake
+const ours = f => f === sel || f === rsel;
+const tire = (f, n) => { f.st = Math.max(0, f.st - n); f.stT = T; };      // stamina spent (see stepF for how it comes back)                           // a player's pick (yours, or an online rival's): its fights get the freeze-frames and the shake
 const auto = f => f !== sel && f !== rsel || T - f.touchT > IDLE;                  // the computer is driving this one: everyone but your pick, and your pick too once you've left it alone a moment
 const sk = f => NET.on || !f.team && !watch && mode === 'fight' ? .5 : skill;      // a player's crew are steady hands; the computer's are as sharp as the level you picked
 const home = t => (t ? 1 : -1)*(AR.hd - 140);                        // where the computer sends its troops in when nothing is pressing
@@ -551,7 +552,7 @@ function grip(f, hy, lean, tilt, hR, hL, fR, fL) {                  // a sword f
       fR = [16 - 4*ld + hi*(th ? 20 : 10), 0, 9 + cx*2*hi]; fL = [-18 - hi*(th ? 12 : 4), 1, -9 + cx*2*hi];      // the front foot steps in as it strikes (deep for a stab), the back one pushes off
     }
   }
-  else if (s === 'block') { const g = f.gt, k = g && g.state === 'atk' && g.atk.sw; p = (BLOCK[k] || BLOCK.up).slice(); if (f.gd < .35) p[1] += Math.sin(T*90)*4; }      // braced to meet it, and shaking once the guard is nearly worn through
+  else if (s === 'block') { const g = f.gt, k = g && g.state === 'atk' && g.atk.sw; p = (BLOCK[k] || BLOCK.up).slice(); if (f.st < 35) p[1] += Math.sin(T*90)*4; }      // braced to meet it, and shaking once the guard is nearly worn through
   else if (s === 'parry') p = [-48, 48, 20, 64, 10, 10];             // across the front, to meet the blow
   else if (s === 'free' && f.ground && T > f.flT && T - f.flT < .8) { const u = (T - f.flT)/.8; p = [GUARD[0] + 540*ez(u), 20 + 45*Math.sin(PI*u), 12, 60 + 14*Math.sin(PI*u), 10, lean]; }      // just took one of their lives: a twirl of the blade, a turn and a half, raised, and back on guard
   else if (s === 'free' && f.ground) { const st = f.ctl.hold && !auto(f), dr = T*1.3 + f.id*2.1;      // on guard: you can always see where your blade is, though it's never quite still
@@ -592,7 +593,7 @@ function summon(team, x, kind = 'brawler', z = home(team)) {                    
     ai: {t: R()*.3, m: 0, c: 0, hurt: 0, par: 0, how: 0, jk: 0, cd: 0, ct: 0, rec: 0, side: R() < .5 ? -1 : 1, flip: 0},
     x, y: -92, z, vx: 0, vy: 0, vz: 0, a: team ? PI : 0, dx: 0, dz: 1, state: 'rise', t: 0, inv: 1, dmg: 0, stun: 0, ground: true, rg: false,
     airJump: true, ls: 0, noGrab: 0, comboT: 0, combo: 0, ballCD: 0, wallCD: 0, walk: 0, pop: 0, q: null, atk: ATK.land, vic: null, holder: null, gt: null, o: NOBODY,
-    crit: 0, cs: '', dg: -9, late: 0, hitT: -9, tg: null, ch: 0, bd: [0, 1, 0], bd0: [0, 1, 0], bt: null, gd: 1, bounce: -9, skew: null, pin: null,     // counterattack window and which counter it earns; when its last dodge began; a parry made too soon; when its last hit landed; who this attack homes in on; a charge so far
+    crit: 0, cs: '', dg: -9, late: 0, hitT: -9, tg: null, ch: 0, bd: [0, 1, 0], bd0: [0, 1, 0], bt: null, st: 100, bounce: -9, skew: null, pin: null,     // counterattack window and which counter it earns; when its last dodge began; a parry made too soon; when its last hit landed; who this attack homes in on; a charge so far
     hitDone: false, tumble: 0, heldT: 0, latch: false, ko: false, zt: 0, comet: 0, ooze: 0,
     kind, K, hp: K.hp, frozen: 0, rage: 0, shotCD: 0, el: -1, ec: null, burn: 0, psn: 0, buff: null, aim: null };
   f.lane = f.x;
@@ -632,10 +633,11 @@ function hit(v, a, dx, dz, x, y, z, att) {
     if ((v === sel || NET.h && v === rsel) && !v.pend) { v.pend = {a, dx, dz, x, y, z, att, t: T}; if (att) att.hitT = T; return; } }      // a player's pick: held a moment for a tap or swipe a touch late (online, for word from the guest's phone): see settle
   const vb = v.buff ? v.buff.e : -1, ab = att && att.buff ? att.buff.e : -1;      // power-ups: Ice skin and Stone soak hits, Stone can't be knocked down; Surge stuns and Ignite burns
   const ready = att && att.pow >= 100, dmg = a.dmg*(att ? power(att) : 1)*(vb === 3 ? .5 : vb === 4 ? .4 : 1)*(att && a.reach ? (att.el === 1 && v.burn > 0 ? 1.25 : 1)*(att.el === 3 && v.frozen > 0 ? 1.4 : 1)*(att.psn > 0 ? .8 : 1) : 1), heavy = a.rag && vb !== 4, seen = ours(v) || (att && ours(att)), sw = att && armed(att) && !!a.reach;
-  hurt(v, dmg); v.hitBy = T; if (a.reach) gain(v, -34); if (att) { if (a.reach || att.el >= 0) gain(att, a.reach && (a.rag || a.big || ab === 1 || att.el === 3 && v.frozen > 0) ? 34 : 12); att.hitT = T; }      // the crit bar: a big blow landed fills a third of it, a quick cut (or an element move's hit) an eighth, and a blow taken loses a third
+  hurt(v, dmg); v.hitBy = T; if (a.reach) gain(v, -34); if (att) { if ((a.reach || att.el >= 0) && a !== ATK.bomb && a !== ATK.arrow) gain(att, a.reach && (a.rag || a.big || ab === 1 || att.el === 3 && v.frozen > 0) ? 17 : 6); att.hitT = T; }      // the crit bar: a big blow landed fills a third of it, a quick cut (or an element move's hit) an eighth, and a blow taken loses a third
   if (att && att.el === 5) for (const s of F) if (s.summ && s.team === att.team && live(s) && s.dmg > 0) { s.dmg = Math.max(0, s.dmg - FEED); puff(s.x, s.y + 50, s.z, 3, ELS[5].col, 160, -200, .35); }      // the Chieftain lands one: its clan gets its strength back
   if (att && ours(att)) rings.push({x: v.x, z: v.z, r: 8, m: a.rag ? 74 : 44, t: 0, col: WHITE});      // your hit lands: a ring bursts out of them
-  if (ready && vb !== 4 && (a.rag || a.big || a.sw && armed(att))) return finisher(att, v, dx, dz, x, y, z, a);      // the crit bar full: any sword blow that lands (or a big hit) is a finisher
+  if ((ready || sw && T - (v.gbT ?? -9) < 1.4) && vb !== 4 && a !== ATK.bomb && a !== ATK.arrow && (a.rag || a.big || a.sw && armed(att))) {      // a guard just broken: any sword blow on them is a crit too, full bar or not (and it leaves the bar as it was)
+    const keep = att.pow; finisher(att, v, dx, dz, x, y, z, a); if (!ready) att.pow = keep; return; }      // the crit bar full: any sword blow that lands (or a big hit) is a finisher
   const out = v.ko, big = heavy || out, el = out ? .5 : a.el, sp = out ? 900 : (a.kb + a.kg*v.dmg*100/v.hp)/mass(v), h = Math.cos(el)*sp;      // knocked further the more hurt they are, less far the heavier
   if (!out && v.state === 'atk' && !v.hitDone && (v.atk.move !== undefined || v.atk.sa || vb === 4 && v.atk.reach || v.atk.rag && v.atk.reach && !a.rag && !big)) {}      // winding up an element move, a counterattack, or a kick or charged punch against a mere punch: the hit hurts but doesn't stop it
   else if (big || v.state === 'rag' || v.state === 'held') { rag(v, dx*h, Math.sin(el)*sp, dz*h, out ? 1.6 : .3 + .6*v.dmg/v.hp); if (att && att.el === 4 && (!a.reach || ab === 4)) v.upDaze = .85; }      // floored by Quake's moves (or any blow under Stone): they get up dazed      // down for longer the closer they are to beaten
@@ -654,10 +656,11 @@ function hit(v, a, dx, dz, x, y, z, att) {
   const cut = {slash: 'head', back: 'head', over: 'split', chop: 'split', rise: 'waist'}[a.sw];      // a killing blow with a sword: across, the head comes off; down, split in two; up, cut in half
   if (out && sw && cut && !a.nudge && !v.cin && !v.skew && v.state !== 'pin' && v.state !== 'held' && v.state !== 'dead') cutFx(att, v, cut, [dx*120, 60, dz*120], true);      // (from where they stand: not flung off by the blow first)
 }
-function gain(f, n) {                                                // the crit bar (power): when it fills, the blade gleams and a ring bursts out. Only champions have one
+function gain(f, n) {                                                // the crit bar (power). Only champions have one. The hit that fills yours lands a little harder, and your phone buzzes
   if (f.summ) return; const was = f.pow; f.pow = clamp(f.pow + n, 0, 100);
-  if (was < 100 && f.pow >= 100) { rings.push({x: f.x, z: f.z, r: 10, m: 70, t: 0, col: armed(f) ? bladeCol(f) : WHITE}); snd(330, .32, .2, 'sawtooth', 1320, 4200); }
+  if (was < 100 && f.pow >= 100) { if (f === sel && !watch) buzz(); else if (NET.h && f === rsel) netEv('v'); }
 }
+function buzz() { shake = Math.max(shake, 10); stop = Math.max(stop, .08); try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {} }
 function slashFx(x, y, z, d, b, col, big, life = .3) {              // a bright streak across whoever the blade cut, the way it was going (b: the blade, when it wasn't going anywhere much)
   let l = hyp(d[0], d[1], d[2]); if (l < .02) { d = b; l = 1; } d = [d[0]/l, d[1]/l, d[2]/l]; slashes.push({x, y, z, d, col, big, t: 0, l: life});
   if (NET.h) netEv('c', x, y, z, d[0], d[1], d[2], col, big ? 1 : 0, life);
@@ -667,14 +670,14 @@ function swat(v, s) {                                                // a shot m
   const n = hyp(s.vx, s.vz) || 1; blocked(v, s.k === 'fire' || s.k === 'bomb' ? {} : {nudge: 1}, s.vx/n, s.vz/n, null);
   puff(s.x, s.y, s.z, 10, s.k === 'fire' ? '#FF8A2A' : s.k === 'venom' ? ELS[2].col : s.k === 'ice' ? '#E8FAFF' : s.k === 'bomb' ? '#59524A' : WHITE, 380, 200, .3);
 }
-function blocked(v, a, dx, dz, att) {                                // the blow meets the raised blade: sparks where they meet, both jolted apart, and the block wears down. Worn through, it breaks: dazed and wide open
+function blocked(v, a, dx, dz, att) {                                // the blow meets the raised blade: sparks where they meet, both jolted apart, and the block costs stamina. Out of stamina, the guard breaks: dazed, wide open, and the next sword blow on them is a crit
   const h = v.P[4], d = v.bd, x = h.x + d[0]*26, y = h.y + d[1]*26, z = h.z + d[2]*26, big = !!a.rag, seen = ours(v) || (att && ours(att));
-  v.gdT = T; v.gd -= (a.nudge ? .08 : big ? .6 : .4)*(att && (att.el === 1 && v.burn > 0 || att.buff && att.buff.e === 4) ? 2 : 1); v.bounce = T; v.vx = dx*(big ? 210 : 120); v.vz = dz*(big ? 210 : 120); if (!a.nudge) jolt(v, dx, dz, big ? .75 : .45, .24);      // fire melts a guard, and Stone cracks it. The blow knocks the guard back
+  tire(v, (a.nudge ? 8 : big ? 55 : 34)*(att && (att.el === 1 && v.burn > 0 || att.buff && att.buff.e === 4) ? 2 : 1)); v.bounce = T; v.vx = dx*(big ? 210 : 120); v.vz = dz*(big ? 210 : 120); if (!a.nudge) jolt(v, dx, dz, big ? .75 : .45, .24);      // fire melts a guard, and Stone cracks it. The blow knocks the guard back
   if (att && a.reach) gain(att, -12);                                // a blow that's blocked costs its striker some of its crit bar; parried or dodged, more
   if (att && !a.nudge && up(att)) { att.bounce = T; att.stun = Math.max(att.stun, big ? .26 : .3); att.q = null; att.ls = 0; att.tg = null; att.vx = -dx*150; att.vz = -dz*150; jolt(att, -dx, -dz, .5, .28); }
   puff(x, y, z, a.nudge ? 5 : 10, WHITE, 600, 400, .22); puff(x, y, z, a.nudge ? 3 : 8, SPARK, 520, 300, .28);
   clang(a.nudge ? .1 : .18); if (!a.nudge) snd(120, .18, .2, 'triangle', 55);
-  if (v.gd <= 0) { v.gd = 0; v.gbT = T; v.gdT = T - 2; v.state = 'free'; v.t = 0; v.stun = 1; v.q = null; if (seen) pops.push({s: 'Guard broken', f: v, t: 0}); rings.push({x: v.x, z: v.z, r: 10, m: 70, t: 0, col: bladeCol(v)}); puff(x, y, z, 16, SPARK, 700, 500, .4); clang(.3); snd(90, .4, .35, 'sawtooth', 35, 3000); }
+  if (v.st <= 0) { v.gbT = T; v.state = 'free'; v.t = 0; v.stun = 1.2; v.q = null; if (seen) pops.push({s: 'Guard broken', f: v, t: 0}); rings.push({x: v.x, z: v.z, r: 10, m: 70, t: 0, col: bladeCol(v)}); puff(x, y, z, 16, SPARK, 700, 500, .4); clang(.3); snd(90, .4, .35, 'sawtooth', 35, 3000); }
   if (seen) { stop = Math.max(stop, .04); shake = Math.max(shake, big ? 6 : 3); }
 }
 const across = f => { const a = f.atk, c = Math.cos(f.cang); if (!a.dir || Math.abs(c) < .5) return null; const s = c > 0 ? 1 : -1; return [Math.cos(f.a)*s, -Math.sin(f.a)*s]; };      // which way a cut's blade sweeps across the field (none for a stab, or a cut straight up or down)
@@ -682,7 +685,7 @@ function meet(v, att, dx, dz) {                                      // blades m
   const sv = across(v), sa = across(att), w = sv && sa && sv[0]*sa[0] + sv[1]*sa[1] > .5 ? (v.sT > att.sT + .03 ? v : att.sT > v.sT + .03 ? att : null) : null;
   if (!w) return clash(v, att, dx, dz);
   const l = w === v ? att : v, k = w === v ? 1 : -1, a = w.P[4], b = l.P[4];
-  w.hitDone = l.hitDone = true; parried(w, dx*k, dz*k, (a.x + b.x)/2, (a.y + b.y)/2, (a.z + b.z)/2, l, 'Knocked aside'); gain(w, 17);
+  w.hitDone = l.hitDone = true; parried(w, dx*k, dz*k, (a.x + b.x)/2, (a.y + b.y)/2, (a.z + b.z)/2, l, 'Knocked aside'); gain(w, 10);
   if (l.state === 'free') { l.stun = Math.max(l.stun, 1.1); l.bounce = T; }      // their blade flung wide, and a moment longer to recover than from a parry
 }
 function clash(v, att, dx, dz) {                                     // both swinging at once: the blades meet between them, sparks fly, and both are thrown back a step. Nobody's hurt
@@ -868,7 +871,7 @@ const CINP = {                                                       // and how 
 };
 function parried(v, dx, dz, x, y, z, att, s = 'Parried') {          // pulled back to guard just as it came: no harm done, and whoever swung is left dazed, open to a counterattack or a grab
   const seen = ours(v) || (att && ours(att));
-  v.state = 'free'; v.t = 0; v.crit = 1.2; v.cs = 'counter'; gain(v, 17);
+  v.state = 'free'; v.t = 0; v.crit = 1.2; v.cs = 'counter'; gain(v, 10);
   if (att) gain(att, -34);
   if (att && up(att) && gap(att, v) < 200) { if (att.vic) drop(att); att.state = 'free'; att.t = 0; att.stun = .9; att.q = null; att.vx = -dx*160; att.vz = -dz*160; jolt(att, -dx, -dz, 1, .5); }      // and reels back
   rings.push({x: v.x, z: v.z, r: 12, m: 80, t: 0, col: CREAM});
@@ -878,7 +881,7 @@ function parried(v, dx, dz, x, y, z, att, s = 'Parried') {          // pulled ba
 }
 function dodged(v, dx, dz, x, y, z, att) {                          // swiped just before it came: it whistles past, and whoever swung stumbles on, open to a counterattack or a grab
   const seen = ours(v) || (att && ours(att));
-  v.dg = -9; v.crit = 1.3; v.cs = 'upper'; gain(v, 17);
+  v.dg = -9; v.crit = 1.3; v.cs = 'upper'; gain(v, 10);
   if (att) gain(att, -17);
   if (att && up(att)) { if (att.vic) drop(att); att.state = 'free'; att.t = 0; att.stun = .9; att.q = null; att.vx = dx*140; att.vz = dz*140; jolt(att, dx, dz, .85, .45); }      // and stumbles on past
   puff(x, y, z, 10, WHITE, 420, 0, .2); snd(900, .1, .25, 'triangle', 1800);
@@ -902,7 +905,7 @@ function drop(f) { const v = f.vic; if (!v) return; f.vic = v.holder = null; v.n
 function toss(f, x, z) {
   const v = f.vic, m = v.P[2]; f.vic = v.holder = null; v.noGrab = .7; f.a = Math.atan2(x, z); atk(f, 'toss');
   if (f.pow >= 100) return finisher(f, v, x, z, m.x, m.y, m.z);
-  hurt(v, 9); gain(f, 17); const sp = v.ko ? 760 : 240 + 500*v.dmg/v.hp; rag(v, x*sp*.9, sp*.42, z*sp*.9, v.ko ? 1.6 : .3 + .7*v.dmg/v.hp); if (ours(f)) shake = Math.max(shake, 6); whoosh();     // a fresh fighter gets shoved, a battered one gets launched
+  hurt(v, 9); gain(f, 10); const sp = v.ko ? 760 : 240 + 500*v.dmg/v.hp; rag(v, x*sp*.9, sp*.42, z*sp*.9, v.ko ? 1.6 : .3 + .7*v.dmg/v.hp); if (ours(f)) shake = Math.max(shake, 6); whoosh();     // a fresh fighter gets shoved, a battered one gets launched
 }
 function breakFree(f) {
   const h = f.holder, m = f.P[2]; f.recT = T; f.pq = null; h.vic = f.holder = null; h.state = 'free'; h.stun = .45;
@@ -960,7 +963,8 @@ function cutOf(f, q) {                                               // which cu
 }
 function perform(f, o, q) {
   if (f.state === 'hold') return q.k === 'tap' ? toss(f, Math.sin(f.a), Math.cos(f.a)) : toss(f, q.x, q.z);
-  if (armed(f) && (q.hold || q.cut)) return swingAt(f, q);           // a swipe while holding: a swing of the sword (the computer says which)
+  const e = !f.ground && !auto(f) && q.k === 'flick' && nearest(f, foes(f).filter(o => gap(f, o) < 160)), near = e && (q.x*(e.x - f.x) + q.z*(e.z - f.z))/(gap(f, e) || 1) > -.3;      // in the air near someone, a swipe their way (or to the side) swings, no holding first
+  if (armed(f) && (q.hold || q.cut || near)) return swingAt(f, q);  // a swipe while holding: a swing of the sword (the computer says which)
   if (!armed(f) && q.k === 'tap') return fists(f, o, q);             // archers and bombers: no sword
   const tap = q.k === 'tap', inc = tap && !q.atk && auto(f) && F.find(e => e.team !== f.team && aimed(e, f) && hitAt(e.atk) - e.t < .3);      // the computer's tap just as a strike comes at it (a player pulls back to guard instead: see guard)
   if (inc && f.ground) { f.state = 'parry'; f.t = 0; f.gt = inc; f.late = 0; f.a = Math.atan2(inc.x - f.x, inc.z - f.z); return; }      // a parry, for a moment. Their hit has to come inside it
@@ -975,10 +979,11 @@ function swingAt(f, q) {                                              // a swing
   const back = f.crit > 0 && f.ground, e = nearest(f, foes(f).filter(c => gap(f, c) < (back || !f.ground ? 250 : CUTR))), d = e ? gap(f, e) : 0;      // a counter or a dive reaches further
   let cut = q.cut; if (cut) f.cang = CANG[cut] + (R() - .5)*.9; else cut = cutOf(f, q);      // yours: from the way you faced as you swiped, before turning to meet them; the computer's: roughly the way it chose
   if (e) f.a = Math.atan2(e.x - f.x, e.z - f.z);
-  if (f.pow >= 100 && f.ground && e && dazed(e) && cinStart(f, e, 'cVault')) return;      // the crit bar full and they're dazed: over the top, and into their back
+  const keep = f.pow, open = e && T - (e.gbT ?? -9) < 1.4;
+  if ((f.pow >= 100 || open) && f.ground && e && dazed(e) && cinStart(f, e, 'cVault')) { if (keep < 100) f.pow = keep; return; }      // the crit bar full (or their guard just broken) and they're dazed: over the top, and into their back
   const name = !f.ground ? (cut === 'cutD' || cut === 'cutS' ? 'dkick' : cut) : back && e ? (f.cs === 'upper' ? 'upper' : 'counter') : cut;
-  atk(f, name); const a = f.atk; f.combo = 0; f.dgBy = null; f.dx = Math.sin(f.a); f.dz = Math.cos(f.a);
-  if (e && (f.ground || name === 'dkick')) { f.tg = e; f.ls = clamp((d - stand(f))/Math.max(.05, hitAt(a) - f.t), 0, a.lunge || 520); }
+  atk(f, name); const a = f.atk; tire(f, a.rag ? 16 : 10); f.combo = 0; f.dgBy = null; f.dx = Math.sin(f.a); f.dz = Math.cos(f.a);
+  if (e) { f.tg = e; f.ls = clamp((d - stand(f))/Math.max(.05, hitAt(a) - f.t), 0, a.lunge || 520); }
   if (name === 'dkick') { if (!e) f.ls = a.lunge*.4; f.vy = Math.min(f.vy, -120); }
   if (name === 'counter' || name === 'upper') { f.crit = 0; rings.push({x: f.x, z: f.z, r: 10, m: 60, t: 0, col: WHITE}); }
   if (f.ground) puff(f.x, 4, f.z, 4, '#cfd3e6', 120); whoosh();
@@ -1508,7 +1513,7 @@ function stepF(f, o) {
   const k = f.ctl, P = f.P, def = k.hold && (auto(f) ? f.ai.blk > 0 : k.def);      // guarding: the computer when it means to, a player while the finger is pulled back
   for (const p of P) { p.rx = p.x; p.ry = p.y; p.rz = p.z; }       // last position, for smooth drawing between ticks
   f.bd0 = f.bd;
-  f.t += DT; f.inv -= DT; f.noGrab -= DT; f.comboT -= DT; f.ballCD -= DT; f.wallCD -= DT; f.crit -= DT; f.shotCD -= DT; f.rage -= DT; f.pop *= .88; f.gd = Math.min(1, f.gd + DT*(f.state === 'block' || T - (f.gdT ?? -9) < 2 ? 0 : .35));      // the guard only mends once it's down and nothing has hit it for two seconds
+  f.t += DT; f.inv -= DT; f.noGrab -= DT; f.comboT -= DT; f.ballCD -= DT; f.wallCD -= DT; f.crit -= DT; f.shotCD -= DT; f.rage -= DT; f.pop *= .88; f.st = Math.min(100, f.st + DT*(T - (f.stT ?? -9) < .8 ? 0 : f.state === 'block' ? 12 : 50));      // stamina comes back once you stop spending it: slowly while you guard
   if (f.q && (f.q.t -= DT) < 0) f.q = null;
   if (f.state === 'rise') {                                          // climbing out of the floor of their own zone
     const u = Math.min(1, f.t/.6), L = pose(f), fx = Math.sin(f.a), fz = Math.cos(f.a); f.y = -92*(1 - u)*(1 - u);
@@ -1536,7 +1541,7 @@ function stepF(f, o) {
     else if (s === 'free' && k.hold && f.ground && !f.latch) {      // press and hold: grab whoever is there for the grabbing (down or frozen); otherwise, guard while the finger's pulled back
       const g = nearest(f, F.filter(e => e.team !== f.team && grabbable(e) && downed(e) && gap(f, e) < 88));
       if (g) { const d = gap(f, g) || 1; f.t = 0; f.latch = true; f.state = 'lunge'; f.gt = g; f.dx = (g.x - f.x)/d; f.dz = (g.z - f.z)/d; }
-      else if (armed(f) && def && T - (f.gbT ?? -9) > 2.2) { if (auto(f)) { f.state = 'block'; f.t = 0; } else guard(f); }      // (a player's guard can parry: see guard). Just broken, it can't come up again for a moment
+      else if (armed(f) && def && f.st > 0 && T - (f.gbT ?? -9) > 2.2) { if (auto(f)) { f.state = 'block'; f.t = 0; } else guard(f); }      // (a player's guard can parry: see guard). It takes stamina, and just broken, it can't come up again for a moment
     }
     else if (s === 'block') { if (!def) { f.state = 'free'; f.t = 0; } }      // the finger's back up (or off): guard down
     else if (s === 'parry' && f.t > PW && def && armed(f)) { f.state = 'block'; f.t = 0; }      // still guarding when the moment's gone: the parry becomes a block
@@ -1647,7 +1652,7 @@ function think(f, o) {
     return;
   }
   if (A.blk > 0) { A.blk -= DT; k.mx = k.mz = 0;                   // blocking: held a moment, turned to meet them (see stepF)
-    if (f.state === 'block' && f.gd < .4) { A.blk = 0; k.mx = -ux; k.mz = -uz; A.t = .3; }      // guard wearing thin: give ground
+    if (f.state === 'block' && f.st < 35) { A.blk = 0; k.mx = -ux; k.mz = -uz; A.t = .3; }      // stamina running low behind the guard: give ground
     else if (f.state === 'block' && o.bounce !== A.jb && T - o.bounce < .1 && o.stun > 0 && dist < 70 + ex) { A.jb = o.bounce; if (R() < .35 + .6*s) { A.blk = 0; f.q = {k: 'flick', x: ux, z: uz, t: .2, cut: cut(f)}; } }      // their blow glanced off: strike back while they're jolted
     k.hold = A.blk > 0; }
   if (me && f.ground) {
@@ -1688,7 +1693,7 @@ function think(f, o) {
   }
   if (sweep && Math.abs(f.z) < 84 && r < .5 + s*.5) k.mz = f.z < 0 || (!f.z && !f.team) ? -1 : 1;     // wrecking ball incoming: clear its path
   else if (me && them && them !== me) { const cz = sgn(them[1] - me[1]); go(1, 0); if (f.ground && clear(ux, uz)) jump(ux, uz, true); else if (f.ground && clear(0, cz)) jump(0, cz, true); A.t += (1 - s)*.3; }      // they're on the other deck: jump across, straight over if the direct line would miss it
-  else if (!tame && armed(f) && f.ground && dist < 110 + ex && o.state === 'atk' && o.atk.reach && !o.atk.sa && f.gd > .55 && r < .1 + .3*s + (o.pow >= 100 ? .3 : 0)) { A.blk = .35 + R()*.4; A.t = .1; }      // they're swinging away up close: guard up (more so with their crit bar full)
+  else if (!tame && armed(f) && f.ground && dist < 110 + ex && o.state === 'atk' && o.atk.reach && !o.atk.sa && f.st > 40 && r < .1 + .3*s + (o.pow >= 100 ? .3 : 0)) { A.blk = .35 + R()*.4; A.t = .1; }      // they're swinging away up close: guard up (more so with their crit bar full)
   else if (!tame && o.state === 'rag' && o.rg && dist < 200 && o.dmg > 20 && grabbable(o)) { go(dist > 50 ? 1 : 0, 0); k.hold = dist < 76; A.t = Math.min(A.t, .15); }      // pick up a downed fighter, to throw
   else if (!tame && o.state !== 'rag' && o.frozen > 0 && grabbable(o) && dist < 84 && r < .15 + .35*s) { k.hold = true; A.t = .3; }      // frozen: grab it
   else if (!tame && o.state !== 'rag' && open(o) && dist < CUTR && r < .35 + .45*s) { f.q = {k: 'flick', x: ux, z: uz, t: .2, cut: cut(f)}; A.t = .25; }      // dazed: cut them while they're open
@@ -1998,7 +2003,6 @@ function drawF(f) {
   const s = S2[2][2], L = f.K ? f.K.lw : 1, ice = f.frozen > 0, limb = (a, b, d) => { c.moveTo(S2[a][0], S2[a][1]); c.lineTo(S2[b][0], S2[b][1]); c.lineTo(S2[d][0], S2[d][1]); };
   const pass = ice ? [['#E9FAFF', 5], ['#7CCBEB', 0]] : f.ec ? [[f.line, 9], [f.col, 4.5], [f.ec, 0]] : [[f.line, 5], [f.col, 0]];      // outline, then fill: a sign pictogram. Element fighters wear their element, edged in their team's colour. Frozen ones go icy blue.
   if (f.buff) pass.unshift(['rgba(' + ELS[f.buff.e].glow + ',' + (.45 + .25*Math.sin(T*12)) + ')', 16]);      // a power-up running: glowing in its element
-  if (f.pow >= 100) pass.unshift(['rgba(255,255,255,' + (.4 + .25*Math.sin(T*12)) + ')', 14]);     // power is ready: glow
   if (f.rage > 0) pass.unshift(['rgba(255,90,60,' + (.35 + .2*Math.sin(T*14)) + ')', 12]);         // rallied: red glow
   if (f.inv > 0 && f.state !== 'up' && (T*14 | 0) % 2) c.globalAlpha = .4;
   for (const [col, ex] of pass) {
@@ -2038,10 +2042,10 @@ function drawGib(g) {                                                // a piece 
   c.globalAlpha = 1;
 }
 // A sword: a steel blade, light on its upper side and shaded on the other, a brass guard and pommel, a grip in its fighter's colour, and a pale streak behind it as it swings.
-// A glint grows at its point as a strike winds up, and the blade flashes white as it lands. Blocking with the guard nearly worn through, it shakes.
+// A glint grows at its point as a strike winds up, and the blade flashes white as it lands. Blocking with stamina running out, it shakes.
 function blade(f, sk, k, v) {                                       // v: someone it has run through, drawn already: only the part of the blade nearer than their middle goes over them
   const h = f.P[4], hx = h.rx + (h.x - h.rx)*alpha, hy = h.ry + (h.y - h.ry)*alpha, hz = h.rz + (h.z - h.rz)*alpha, d = toward(f.bd0 || f.bd, f.bd, alpha), ga = c.globalAlpha,
-        sh = f.state === 'block' && (NET.g ? f.gl : f.gd < .35) ? 3*k : 0, jx = sh && (R() - .5)*sh, jy = sh && (R() - .5)*sh;
+        sh = f.state === 'block' && f.st < 35 ? 3*k : 0, jx = sh && (R() - .5)*sh, jy = sh && (R() - .5)*sh;
   const pt = (x, y, z) => { const p = P3(x, y, z); return p && [p[0] + jx, p[1] + jy]; }, at = s => pt(hx + d[0]*s, hy + d[1]*s, hz + d[2]*s),
         seg = (a, b, w, s) => { c.strokeStyle = s; c.lineWidth = w; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); };
   const p0 = at(-8), p1 = at(4), p2 = at(4 + BL); if (!p0 || !p1 || !p2) return;
@@ -2052,7 +2056,7 @@ function blade(f, sk, k, v) {                                       // v: someon
   for (const [t, x, y, z, dx, dy, dz] of (f.tr || []).slice(1)) { const age = T - t, qa = P3(x + dx*(4 + BL), y + dy*(4 + BL), z + dz*(4 + BL)), qb = P3(x + dx*(4 + BL*.35), y + dy*(4 + BL*.35), z + dz*(4 + BL*.35)); if (age > .13 || !qa || !qb) break;
     c.globalAlpha = ga*.5*(1 - age/.13)*Math.min(1, hyp(qa[0] - ta[0], qa[1] - ta[1])/(16*k)); c.beginPath(); c.moveTo(ta[0], ta[1]); c.lineTo(qa[0], qa[1]); c.lineTo(qb[0], qb[1]); c.lineTo(tb[0], tb[1]); c.fill(); ta = qa; tb = qb; }
   c.globalAlpha = ga;
-  const w = sk ? sk[0] : 0, hot = sk && sk[2], cr = f.pow >= 100 ? .6 + .4*Math.sin(T*16) : 0;      // the crit bar full: it gleams
+  const w = sk ? sk[0] : 0, hot = sk && sk[2];
   const ux = p2[0] - p1[0], uy = p2[1] - p1[1], n = hyp(ux, uy), nx = n > .5 ? -uy/n : 0, ny = n > .5 ? ux/n : -1, up = ny > 0 ? -1 : 1, bw = 2.4*k,
         q = (s, o) => [p1[0] + ux*s + nx*o, p1[1] + uy*s + ny*o], side = sd => [q(0, 0), q(0, sd*bw), q(.84, sd*bw*.8), p2];      // q: along the blade, and out from its middle
   const path = pts => { c.beginPath(); for (const [x, y] of pts) c.lineTo(x, y); c.closePath(); };
@@ -2066,7 +2070,7 @@ function blade(f, sk, k, v) {                                       // v: someon
   seg(p0, p1, 6*k, INK); seg(p0, p1, 3.6*k, bladeCol(f));            // the grip
   c.fillStyle = INK; c.beginPath(); c.arc(p0[0], p0[1], 3.4*k, 0, 7); c.fill(); c.fillStyle = BRASS; c.beginPath(); c.arc(p0[0], p0[1], 2.2*k, 0, 7); c.fill();      // the pommel
   if (g0 && g1) { seg(g0, g1, 5.6*k, INK); seg(g0, g1, 3*k, BRASS); }
-  const gl = hot ? 1 : Math.max(w, cr*.7);                           // the glint: growing as a strike winds up, full as it lands, pulsing while the crit bar is full
+  const gl = hot ? 1 : w;                                            // the glint: growing as a strike winds up, full as it lands
   if (gl > .05) { const r = (3 + 10*gl)*k, [x, y] = q(.92, 0); c.globalAlpha = ga*Math.min(1, .35 + .65*gl); c.fillStyle = WHITE; c.beginPath();
     for (let i = 0; i < 8; i++) { const a = i*PI/4 + T*2, rr = i % 2 ? r*.28 : r; c.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); } c.closePath(); c.fill(); c.globalAlpha = ga; }
 }
@@ -2261,10 +2265,13 @@ function draw() {
     for (let j = 0; j < LIVES; j++) { const px = x + w - 17*u - (LIVES - 1 - j)*19*u, py = y + h/2, r = 7*u, on = j < lives[i];      // a pip a life: lit while it's still theirs
       c.beginPath(); c.arc(px, py, r, 0, 7); if (on) { c.fillStyle = b > .4 ? BOARD : CREAM; c.fill(); } else { c.strokeStyle = b > .4 ? BOARD : 'rgba(241,230,200,.35)'; c.lineWidth = 2*u; c.stroke(); }
       if (j === lives[i] && b > 0) { c.globalAlpha = b; c.fillStyle = WHITE; c.beginPath(); c.arc(px, py, r*(1 + 1.2*(1 - b)), 0, 7); c.fill(); c.globalAlpha = 1; } }
-    const hf = mode === 'fight' && heroOf(i);                        // under it, that side's champion's crit bar: three parts in its blade's colour, flashing once it's full
-    if (hf && armed(hf)) { const by = y + h + 4*u, bh = 18*u, full = hf.pow >= 100, col = full && (T*6 | 0) % 2 ? WHITE : bladeCol(hf), sx = x + 44*u, sw = (w - 60*u)/3;
-      c.fillStyle = BOARD; rrect(x, by, w, bh, 5*u); c.fill(); text(full ? 'Crit!' : 'Crit', x + 9*u, by + 13.5*u, 13*u, full ? col : CREAM, 'left', 34*u);
-      for (let j = 0; j < 3; j++) { const q = clamp(hf.pow*.03 - j, 0, 1), sx2 = sx + j*(sw + 4*u); c.fillStyle = 'rgba(241,230,200,.16)'; c.fillRect(sx2, by + 5*u, sw, bh - 10*u); if (q > 0) { c.fillStyle = col; c.fillRect(sx2, by + 5*u, sw*q, bh - 10*u); } } }
+    const hf = mode === 'fight' && heroOf(i);                        // under it, that side's champion's crit bar (three parts in its blade's colour), and under that its stamina
+    if (hf && armed(hf)) { const by = y + h + 4*u, bh = 18*u, full = hf.pow >= 100, col = bladeCol(hf), sx = x + 44*u, sw = (w - 60*u)/3;
+      c.fillStyle = BOARD; rrect(x, by, w, bh, 5*u); c.fill(); text('Crit', x + 9*u, by + 13.5*u, 13*u, full ? col : CREAM, 'left', 34*u);
+      for (let j = 0; j < 3; j++) { const q = clamp(hf.pow*.03 - j, 0, 1), sx2 = sx + j*(sw + 4*u); c.fillStyle = 'rgba(241,230,200,.16)'; c.fillRect(sx2, by + 5*u, sw, bh - 10*u); if (q > 0) { c.fillStyle = col; c.fillRect(sx2, by + 5*u, sw*q, bh - 10*u); } }
+      const ty = by + bh + 3*u, th = 13*u, tw = w - 52*u, k = clamp(hf.st/100, 0, 1), broke = T - (hf.gbT ?? -9) < 1.4;      // stamina: green, amber when it's low, red as the guard breaks
+      c.fillStyle = BOARD; rrect(x, ty, w, th, 4*u); c.fill(); text('Stamina', x + 9*u, ty + 9.5*u, 10*u, CREAM, 'left', 34*u);
+      c.fillStyle = 'rgba(241,230,200,.16)'; c.fillRect(sx, ty + 4*u, tw, th - 8*u); c.fillStyle = broke ? '#FF4D3A' : k < .35 ? '#FFB347' : '#62D26F'; c.fillRect(sx, ty + 4*u, tw*k, th - 8*u); }
   }
 
   const play = !watch && mode === 'fight',
@@ -2312,7 +2319,7 @@ function draw() {
 // 30 a second, 4 KiB at most), which anyone the game is shared with may send. A dropped update costs a moment of smoothness, never the match:
 // the host always sends the whole picture, and the guest keeps repeating its moves until the host says it has them.
 // ponytail: the host's player reacts a round trip faster than the guest's. Predict the guest's own pick on its phone if that ever matters.
-const VER = 18, KN = Object.keys(KINDS), ST = ['free', 'atk', 'dodge', 'lunge', 'hold', 'held', 'block', 'rag', 'up', 'rise', 'dead', 'parry', 'charge', 'pin'], hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : undefined,
+const VER = 19, KN = Object.keys(KINDS), ST = ['free', 'atk', 'dodge', 'lunge', 'hold', 'held', 'block', 'rag', 'up', 'rise', 'dead', 'parry', 'charge', 'pin'], hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : undefined,
       WAVE = ['sine', 'square', 'sawtooth', 'triangle'], num = v => typeof v === 'number' && isFinite(v) ? v : 0, arr = v => Array.isArray(v) ? v : [],
       r0 = v => Math.round(v), r2 = v => Math.round(v*100)/100, swapCol = c => c === YEL ? BLUE : c === BLUE ? YEL : c;
 // stage: idle, look (queued in the lobby), join (paired, waiting for the match to start), play (in a match or on its result screen)
@@ -2430,7 +2437,7 @@ function netSend() {                                                 // the whol
     hd: H1 ? H1.cd.map(r2) : [], sl: rsel ? rsel.id : -1, ak: NET.ack, mg: NET.msg, sk: r0(shake), fx: r2(flash), sp: NET.sp, fn: NET.fn,
     f: F.filter(f => f.state !== 'dead').map(f => {
       const row = [f.id, f.team, KN.indexOf(f.kind), ST.indexOf(f.state),
-        (f.frozen > 0) | (f.pow >= 100) << 1 | (f.rage > 0) << 2 | (f.inv > 0) << 3 | (f.stun > .5) << 4 | f.ko << 5 | (f.shotCD < .3 && f.state !== 'atk') << 6 | (f.burn > 0) << 7 | (f.psn > 0) << 8 | !!f.buff << 9 | (f.crit > 0) << 10 | (f.comet > 0) << 11 | (rsel && live(rsel) && f.team !== rsel.team && aimed(f, rsel)) << 12 | (f.state === 'block' && f.gd < .35) << 13 | Math.round(f.pow*.06) << 14 | !!f.pinFlat << 17,      /* an attack on its way to the guest's pick */
+        (f.frozen > 0) | (f.pow >= 100) << 1 | (f.rage > 0) << 2 | (f.inv > 0) << 3 | (f.stun > .5) << 4 | f.ko << 5 | (f.shotCD < .3 && f.state !== 'atk') << 6 | (f.burn > 0) << 7 | (f.psn > 0) << 8 | !!f.buff << 9 | (f.crit > 0) << 10 | (f.comet > 0) << 11 | (rsel && live(rsel) && f.team !== rsel.team && aimed(f, rsel)) << 12 | Math.round(f.pow*.06) << 14 | !!f.pinFlat << 17 | Math.round(f.st*.15) << 18,      /* an attack on its way to the guest's pick */
         r0(f.dmg), r0(f.hp), (f.el + 1) << 8 | segOf(f) + 1, (s => s ? 1 + Math.round(8*(clamp((f.t - f.t0)/Math.max(.05, hitAt(f.atk) - LEAD - f.t0), 0, 1))) + 10*[4, 6, 8].indexOf(s[1]) : 0)(blow(f)) /* a punch or kick: how far its ring has closed, and which hand or foot */, f.vic ? f.vic.id : f.skew ? f.skew.id : -1, r0(f.x), r0(f.y), r0(f.z)];
       for (const p of f.P) row.push(r0(p.x - f.x), r0(p.y - f.y), r0(p.z - f.z));
       row.push(bpack(f.bd)); return row; }),      /* the sword's way */
@@ -2523,7 +2530,7 @@ function ghosts(A, B, k) {                                           // stand-in
     g.team = b[1] ? 1 : 0; g.col = g.team ? BLUE : YEL; g.line = g.team ? WHITE : INK; g.kind = KN[b[2]] || 'brawler'; g.K = KINDS[g.kind];
     g.frozen = fl & 1; g.pow = fl & 2 ? 100 : (fl >> 14 & 7)*100/6; g.pinFlat = fl & 131072 ? 1 : null; g.rage = fl & 4; g.inv = fl & 8; g.stun = fl & 16 ? .6 : 0; g.ko = !!(fl & 32); g.shotCD = fl & 64 ? 0 : 1; g.burn = fl & 128 ? 1 : 0; g.psn = fl & 256 ? 1 : 0;
     g.dmg = b[5]; g.hp = Math.max(1, b[6]); g.el = ELS[(b[7] >> 8) - 1] ? (b[7] >> 8) - 1 : -1; g.seg = (b[7] & 7) - 1; g.ec = g.el >= 0 ? ELS[g.el].col : null;      // (seg: which part of its circle its swing or guard lights)
-    g.buff = fl & 512 && g.el >= 0 ? {e: g.el, t: 1} : null; g.crit = fl & 1024 ? 1 : 0; g.comet = fl & 2048 ? 1 : 0; const w8 = num(b[8]) - 1; g.wp = w8 >= 0 ? clamp(w8 % 10/8, 0, 1) : -1; g.wl = [4, 6, 8][w8/10 | 0] || 4; g.tw = fl & 4096 && w8 >= 0 ? g.wp : -1; g.gl = !!(fl & 8192); g.vicId = b[9];
+    g.buff = fl & 512 && g.el >= 0 ? {e: g.el, t: 1} : null; g.crit = fl & 1024 ? 1 : 0; g.comet = fl & 2048 ? 1 : 0; const w8 = num(b[8]) - 1; g.wp = w8 >= 0 ? clamp(w8 % 10/8, 0, 1) : -1; g.wl = [4, 6, 8][w8/10 | 0] || 4; g.tw = fl & 4096 && w8 >= 0 ? g.wp : -1; g.st = (fl >> 18 & 15)*100/15; g.vicId = b[9];
     g.x = lerp(a[10], b[10], k); g.y = lerp(a[11], b[11], k); g.z = lerp(a[12], b[12], k);
     for (let i = 0, j = 13; i < 11; i++, j += 3) { const p = g.P[i]; p.x = p.rx = g.x + lerp(a[j], b[j], k); p.y = p.ry = g.y + lerp(a[j + 1], b[j + 1], k); p.z = p.rz = g.z + lerp(a[j + 2], b[j + 2], k); }
     g.bd = g.bd0 = toward(bunpack(a[46]), bunpack(b[46]), k);
@@ -2537,6 +2544,7 @@ function netFire(e) {                                                // a sound 
   else if (e[2] === 'g') { const g = NET.gh.get(num(e[3])); if (g) cutUp(g, GK[num(e[4])] || 'waist', -num(e[5]), -num(e[6]), swapCol(String(e[7]).slice(0, 24)), num(e[8]) | 0, [-num(e[9]), num(e[10]), -num(e[11])]); }      // someone cut to pieces
   else if (e[2] === 'c') slashes.push({x: -num(e[3]), y: num(e[4]), z: -num(e[5]), d: [-num(e[6]), num(e[7]), -num(e[8])], col: swapCol(String(e[9]).slice(0, 24)), big: !!num(e[10]), t: 0, l: clamp(num(e[11]) || .3, .1, 2)});
   else if (e[2] === 'w') { const v = NET.gh.get(num(e[9])); if (v) gash(v, NET.gh.get(num(e[10])) || null, -num(e[3]), num(e[4]), -num(e[5]), -num(e[6]), -num(e[7]), clamp(num(e[8]), 0, 2)); }      // a sword wound
+  else if (e[2] === 'v') buzz();                                       // the hit that filled the guest's crit bar
   else if (e[2] === 'p') puff(-num(e[3]), num(e[4]), -num(e[5]), clamp(num(e[6]) | 0, 0, 40), swapCol(String(e[7]).slice(0, 24)), num(e[8]), num(e[9]), num(e[10]) || .4);
 }
 // what our player does goes to the host turned back round: their x and z are minus ours
