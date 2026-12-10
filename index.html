@@ -512,10 +512,11 @@ const BLOCK = {                                                      // holding 
 const JOLT = [55, 70, 6, 68, 14, -6];                                // knocked aside where blades met
 const RUNP = [0, 22, 36, 56, 3, 26];                                 // running someone through: in, and angled up so the point shows out of their back from either end of the field
 const mix = (A, B, k) => A.map((v, i) => v + (B[i] - v)*k), ez = k => 1 - (1 - k)**3;
+const jolt = (f, dx, dz, k, d) => { const n = hyp(dx, dz) || 1; f.jolt = {t: T, dx: dx/n, dz: dz/n, k, d}; };      // thrown about for a moment (d seconds), along (dx, dz), k how hard: see pose
 const RING = [SWING.back, SWING.rise, SWING.slash, SWING.over];      // cuts that end to the fighter's right, up, to its left, and down. A cut at any angle between two is a blend of them
 const cutPose = an => { const u = ((an/(PI/2)) % 4 + 4) % 4, i = u | 0, k = u - i, A = RING[i], B = RING[(i + 1) % 4]; return [mix(A[0], B[0], k), mix(A[1], B[1], k)]; };
 const CANG = {cutR: 0, cutU: PI/2, cutL: PI, cutD: -PI/2, cutS: 0};
-function grip(f, hy, lean, hR, hL, fR, fL) {                        // a sword fighter's hands, lean and stance (from inside pose), and where its blade points
+function grip(f, hy, lean, tilt, hR, hL, fR, fL) {                  // a sword fighter's hands, lean and stance (from inside pose), and where its blade points
   const s = f.state, a = f.atk, t = f.t;
   let p = null;
   if (f.stun > 0) p = [30, -50, 8, 46, 12, -6];                    // dazed: the blade droops
@@ -525,17 +526,27 @@ function grip(f, hy, lean, hR, hL, fR, fL) {                        // a sword f
     const [W, E] = a.dir ? cutPose(f.cang) : SWING[a.sw === 'slash' && f.combo === 2 ? 'back' : a.sw], w = a.wind, e = w + a.act;
     const s0 = a.lunge ? w + .35*a.act : w;                         // a lunging one swings as it arrives
     p = t < s0 ? (f.p0 ? mix(f.p0, W, ez(clamp((t - f.t0)/Math.max(.04, .8*(s0 - f.t0)), 0, 1))) : W) : t < e ? mix(W, E, ez(clamp((t - s0)/(a.act*.75), 0, 1))) : mix(E, GUARD, .5*ez(clamp((t - e)/a.rec, 0, 1)));
-    lean = p[5]; if (f.ground && a.sw !== 'rise') { hy = 33; fR = [22, 0, 9]; fL = [-20, 2, -9]; }
+    lean = p[5];
+    if (f.ground) {                                                  // and the body goes with it: weight back and twisted away as it winds up, then stepping in and round through the blow, and settling back
+      const cx = a.dir ? Math.cos(f.cang) : a.sw === 'back' ? 1 : a.sw === 'slash' ? -1 : 0, cy = a.dir ? Math.sin(f.cang) : a.sw === 'over' || a.sw === 'chop' ? -1 : a.sw === 'rise' ? 1 : 0, th = a.sw === 'thrust';      // which way the blade goes: across (to its right +), up (+) or down (-); or straight out
+      const kw = t < s0 ? ez(clamp((t - f.t0)/Math.max(.04, s0 - f.t0), 0, 1)) : 1, ks = t < s0 ? 0 : ez(clamp((t - s0)/(a.act*.75), 0, 1)), kr = t < e ? 0 : ez(clamp((t - e)/(a.rec*.55), 0, 1)), ld = kw*(1 - ks), hi = ks*(1 - kr);      // how wound up, and how far into the blow (back out of it a little before the blade's back on guard)
+      hy = 34 + ld*(cy < -.3 ? 3 : cy > .3 ? -6 : -2) + hi*(cy < -.3 ? -6 : cy > .3 ? 4 : th ? -5 : -3);      // up on its toes before an overhead and down into it; crouched before a rising cut and up through it
+      lean += -6*ld + hi*(th ? 10 : 5); tilt += cx*(9*hi - 7*ld);
+      fR = [16 - 4*ld + hi*(th ? 20 : 10), 0, 9 + cx*2*hi]; fL = [-18 - hi*(th ? 12 : 4), 1, -9 + cx*2*hi];      // the front foot steps in as it strikes (deep for a stab), the back one pushes off
+    }
   }
   else if (s === 'block') { const g = f.gt, k = g && g.state === 'atk' && g.atk.sw; p = (BLOCK[k] || BLOCK.up).slice(); if (f.gd < .35) p[1] += Math.sin(T*90)*4; }      // braced to meet it, and shaking once the guard is nearly worn through
   else if (s === 'parry') p = [-48, 48, 20, 64, 10, 10];             // across the front, to meet the blow
-  else if (s === 'free' && f.ground) p = [...GUARD.slice(0, 5), lean];      // on guard, held still: you can always see where your blade is
+  else if (s === 'free' && f.ground && T > f.flT && T - f.flT < .8) { const u = (T - f.flT)/.8; p = [GUARD[0] + 540*ez(u), 20 + 45*Math.sin(PI*u), 12, 60 + 14*Math.sin(PI*u), 10, lean]; }      // just took one of their lives: a twirl of the blade, a turn and a half, raised, and back on guard
+  else if (s === 'free' && f.ground) { const st = f.ctl.hold && !auto(f), dr = T*1.3 + f.id*2.1;      // on guard: you can always see where your blade is, though it's never quite still
+    p = [GUARD[0] + Math.sin(dr)*4 + Math.sin(dr*.61 + 1)*3, GUARD[1] + Math.sin(dr*.83 + 2)*4, GUARD[2] + (st ? 6 : 0), GUARD[3] - (st ? 4 : 0), GUARD[4], lean];
+    if (st) hy -= 3; }      // in battle stance, lower and the blade held further out
   const jb = T - f.bounce; if (jb >= 0 && jb < .16) p = p ? mix(p, JOLT, Math.sin(PI*jb/.16)) : JOLT;      // knocked aside where blades met: out and back, not a snap
   f.gp = p; f.bt = p && [p[0]*RAD, p[1]*RAD];
-  if (!p) return [hy, lean, hR, hL, fR, fL];
+  if (!p) return [hy, lean, tilt, hR, hL, fR, fL];
   const c = Math.cos(f.bt[1]), d = [c*Math.cos(f.bt[0]), Math.sin(f.bt[1]), c*Math.sin(f.bt[0])];
   hR = p.slice(2, 5); hL = [hR[0] - d[0]*7, hR[1] - d[1]*7, hR[2] - d[2]*7];      // both hands on the hilt
-  return [hy, lean, hR, hL, fR, fL];
+  return [hy, lean, tilt, hR, hL, fR, fL];
 }
 // From one pose to the next without a snap: each tick the body (hip height, lean, hands, feet) closes most of the gap to where it should be.
 // The hands go exactly where they should while a blow is actually landing (it has to be exact, and quick), and while running someone through (the blade has to come out of their back).
@@ -612,14 +623,14 @@ function hit(v, a, dx, dz, x, y, z, att) {
   const out = v.ko, big = heavy || out, el = out ? .5 : a.el, sp = out ? 900 : (a.kb + a.kg*v.dmg*100/v.hp)/mass(v), h = Math.cos(el)*sp;      // knocked further the more hurt they are, less far the heavier
   if (!out && v.state === 'atk' && !v.hitDone && (v.atk.move !== undefined || v.atk.sa || vb === 4 && v.atk.reach || v.atk.rag && v.atk.reach && !a.rag && !big)) {}      // winding up an element move, a counterattack, or a kick or charged punch against a mere punch: the hit hurts but doesn't stop it
   else if (big || v.state === 'rag' || v.state === 'held') { rag(v, dx*h, Math.sin(el)*sp, dz*h, out ? 1.6 : .3 + .6*v.dmg/v.hp); if (att && att.el === 4 && (!a.reach || ab === 4)) v.upDaze = .85; }      // floored by Quake's moves (or any blow under Stone): they get up dazed      // down for longer the closer they are to beaten
-  else if (a.nudge) { v.vx += dx*h*.5; v.vz += dz*h*.5; }        // an arrow stings and shoves, but doesn't stop you
-  else if (T - v.stgT < .7) { v.vx += dx*h*.5; v.vz += dz*h*.5; }      // staggered a moment ago: this one hurts, but can't keep them reeling, so a flurry can't lock anyone down for good
-  else { if (v.vic) drop(v); v.state = 'free'; v.stun = a.hs || .24; v.stgT = T; v.vx = dx*h; v.vz = dz*h; v.q = null; }      // staggered: long enough for the next cut to follow through
+  else if (a.nudge) { v.vx += dx*h*.5; v.vz += dz*h*.5; jolt(v, dx, dz, .3, .25); }      // an arrow stings and shoves, but doesn't stop you
+  else if (T - v.stgT < .7) { v.vx += dx*h*.5; v.vz += dz*h*.5; jolt(v, dx, dz, .45, .3); }      // staggered a moment ago: this one hurts, but can't keep them reeling, so a flurry can't lock anyone down for good
+  else { if (v.vic) drop(v); v.state = 'free'; v.stun = a.hs || .24; v.stgT = T; v.vx = dx*h; v.vz = dz*h; v.q = null; jolt(v, dx, dz, a.hv ? .9 : .6, .38); }      // staggered: long enough for the next cut to follow through
   if (ab === 0 && !out) { v.stun = Math.max(v.stun, .6); puff(x, y, z, 4, ELS[0].col2, 300, 0, .2); }
   if (att && att.el === 1 && a.reach) v.burn = Math.max(v.burn, ab === 1 ? 2.5 : 1.5);      // Blaze's blade burns (for longer under Ignite)
   if (att && att.el === 2 && a.reach) { v.psn = Math.max(v.psn, ab === 2 ? 3 : 1.5); v.psnT = att.team; }      // Venom's blade poisons (for longer under Ooze)
   if (vb === 3 && att && up(att) && gap(att, v) < 120) { if (att.vic) drop(att); att.frozen = Math.max(att.frozen, .7); att.q = null; }      // hit Frost bare-handed: frozen to it
-  if (seen) { stop = Math.max(stop, (big ? .1 : .05)*(sw ? 1.5 : 1)); shake = Math.max(shake, (big ? 11 : 5)*(sw ? 1.5 : 1)); } else if (out) shake = Math.max(shake, 6);     // a laser sword's cut lands harder still     // only your own fights freeze the frame: ten brawlers would stall the game
+  if (seen) { stop = Math.max(stop, (big ? .09 : .045)*(sw ? 1.3 : 1)); shake = Math.max(shake, (big ? 11 : 5)*(sw ? 1.4 : 1)); } else if (out) shake = Math.max(shake, 6);     // a laser sword's cut lands harder still     // only your own fights freeze the frame: ten brawlers would stall the game
   puff(x, y, z, big ? 16 : 9, '#fff', big ? 620 : 420, 0, .25); if (att && att.ec) puff(x, y, z, big ? 10 : 4, att.ec, big ? 480 : 300, 0, .3);
   if (out) { pops.push({s: 'Out', f: v, t: 0}); snd(70, .35, .5, 'sawtooth', 30, 800); }
   if (att && armed(att)) { snd(big ? 85 : 230, big ? .32 : .16, big ? .3 : .2, 'sawtooth', big ? 38 : 80, big ? 2600 : 4400); if (!a.nudge) { puff(x, y, z, big ? 14 : 8, bladeCol(att), big ? 620 : 440, 0, .26); const fx = Math.sin(att.a), fz = Math.cos(att.a), ca = Math.cos(att.cang), sa = Math.sin(att.cang); slashFx(x, y, z, a.dir ? [ca*fz, sa, -ca*fx] : a.sw === 'thrust' ? att.bd : att.bd.map((u, i) => u - att.bd0[i]), att.bd, bladeCol(att), big); } }      // a laser sword sizzles, and leaves a streak across them the way the cut went
@@ -640,9 +651,9 @@ function swat(v, s) {                                                // a shot m
 }
 function blocked(v, a, dx, dz, att) {                                // the blow meets the raised blade: sparks where they meet, both jolted apart, and the block wears down. Worn through, it breaks: dazed and wide open
   const h = v.P[4], d = v.bd, x = h.x + d[0]*26, y = h.y + d[1]*26, z = h.z + d[2]*26, big = !!a.rag, seen = ours(v) || (att && ours(att));
-  v.gd -= (a.nudge ? .05 : big ? .34 : .14)*(att && (att.el === 1 && v.burn > 0 || att.buff && att.buff.e === 4) ? 2 : 1); v.bounce = T; v.vx = dx*(big ? 210 : 120); v.vz = dz*(big ? 210 : 120);      // fire melts a guard, and Stone cracks it. The blow knocks the guard back
+  v.gd -= (a.nudge ? .05 : big ? .34 : .14)*(att && (att.el === 1 && v.burn > 0 || att.buff && att.buff.e === 4) ? 2 : 1); v.bounce = T; v.vx = dx*(big ? 210 : 120); v.vz = dz*(big ? 210 : 120); if (!a.nudge) jolt(v, dx, dz, big ? .75 : .45, .24);      // fire melts a guard, and Stone cracks it. The blow knocks the guard back
   if (att && a.reach) gain(att, -12);                                // a blow that's blocked costs its striker some of its crit bar; parried or dodged, more
-  if (att && !a.nudge && up(att)) { att.bounce = T; att.stun = Math.max(att.stun, big ? .26 : .3); att.q = null; att.ls = 0; att.tg = null; att.vx = -dx*150; att.vz = -dz*150; }
+  if (att && !a.nudge && up(att)) { att.bounce = T; att.stun = Math.max(att.stun, big ? .26 : .3); att.q = null; att.ls = 0; att.tg = null; att.vx = -dx*150; att.vz = -dz*150; jolt(att, -dx, -dz, .5, .28); }
   puff(x, y, z, a.nudge ? 5 : 10, WHITE, 600, 400, .22); puff(x, y, z, a.nudge ? 3 : 7, bladeCol(v), 460, 300, .28); if (att && armed(att)) puff(x, y, z, 6, bladeCol(att), 460, 300, .28);
   snd(a.nudge ? 2400 : 1500, .12, .16, 'square', 800, 6500); if (!a.nudge) snd(120, .22, .18, 'sawtooth', 55);
   if (v.gd <= 0) { v.gd = 0; v.state = 'free'; v.t = 0; v.stun = .9; v.q = null; rings.push({x: v.x, z: v.z, r: 10, m: 70, t: 0, col: bladeCol(v)}); puff(x, y, z, 16, bladeCol(v), 700, 500, .4); snd(90, .4, .35, 'sawtooth', 35, 3000); }
@@ -658,7 +669,7 @@ function meet(v, att, dx, dz) {                                      // blades m
 }
 function clash(v, att, dx, dz) {                                     // both swinging at once: the blades meet between them, sparks fly, and both are thrown back a step. Nobody's hurt
   const a = v.P[4], b = att.P[4], x = (a.x + b.x)/2 + (v.bd[0] + att.bd[0])*14, y = (a.y + b.y)/2 + (v.bd[1] + att.bd[1])*14, z = (a.z + b.z)/2 + (v.bd[2] + att.bd[2])*14, seen = ours(v) || ours(att);
-  for (const [f, k] of [[v, 1], [att, -1]]) { f.hitDone = true; f.bounce = T; f.stun = Math.max(f.stun, .3); f.q = null; f.ls = 0; f.tg = null; f.vx = dx*170*k; f.vz = dz*170*k; }
+  for (const [f, k] of [[v, 1], [att, -1]]) { f.hitDone = true; f.bounce = T; f.stun = Math.max(f.stun, .3); f.q = null; f.ls = 0; f.tg = null; f.vx = dx*170*k; f.vz = dz*170*k; jolt(f, dx*k, dz*k, .6, .3); }
   puff(x, y, z, 16, WHITE, 760, 500, .26); puff(x, y, z, 9, bladeCol(v), 560, 300, .3); puff(x, y, z, 9, bladeCol(att), 560, 300, .3);
   rings.push({x, z, r: 8, m: 60, t: 0, col: WHITE}); snd(1900, .2, .24, 'square', 650, 7000); snd(140, .3, .24, 'sawtooth', 60);
   if (seen) { stop = Math.max(stop, .08); shake = Math.max(shake, 7); slowT = Math.max(slowT, .2); }
@@ -833,7 +844,7 @@ function parried(v, dx, dz, x, y, z, att, s = 'Parried') {          // pulled ba
   const seen = ours(v) || (att && ours(att));
   v.state = 'free'; v.t = 0; v.crit = 1.2; v.cs = 'counter'; gain(v, 17);
   if (att) gain(att, -34);
-  if (att && up(att) && gap(att, v) < 200) { if (att.vic) drop(att); att.state = 'free'; att.t = 0; att.stun = .9; att.q = null; att.vx = -dx*160; att.vz = -dz*160; }
+  if (att && up(att) && gap(att, v) < 200) { if (att.vic) drop(att); att.state = 'free'; att.t = 0; att.stun = .9; att.q = null; att.vx = -dx*160; att.vz = -dz*160; jolt(att, -dx, -dz, 1, .5); }      // and reels back
   rings.push({x: v.x, z: v.z, r: 12, m: 80, t: 0, col: CREAM});
   if (armed(v)) { puff(x, y, z, 12, WHITE, 760, 500, .25); puff(x, y, z, 9, bladeCol(v), 560, 300, .3); if (att && armed(att)) puff(x, y, z, 9, bladeCol(att), 560, 300, .3); snd(1700, .18, .22, 'square', 700, 7000); snd(130, .3, .22, 'sawtooth', 60); }      // blades clash: sparks, and a crackle
   else { puff(x, y, z, 14, CREAM, 520, 0, .22); snd(1200, .12, .3, 'triangle', 2400); }
@@ -843,7 +854,7 @@ function dodged(v, dx, dz, x, y, z, att) {                          // swiped ju
   const seen = ours(v) || (att && ours(att));
   v.dg = -9; v.crit = 1.3; v.cs = 'upper'; gain(v, 17);
   if (att) gain(att, -17);
-  if (att && up(att)) { if (att.vic) drop(att); att.state = 'free'; att.t = 0; att.stun = .9; att.q = null; att.vx = dx*140; att.vz = dz*140; }
+  if (att && up(att)) { if (att.vic) drop(att); att.state = 'free'; att.t = 0; att.stun = .9; att.q = null; att.vx = dx*140; att.vz = dz*140; jolt(att, dx, dz, .85, .45); }      // and stumbles on past
   puff(x, y, z, 10, WHITE, 420, 0, .2); snd(900, .1, .25, 'triangle', 1800);
   if (seen) { pops.push({s: 'Dodged', f: v, t: 0}); stop = Math.max(stop, .05); shake = Math.max(shake, 4); if (ours(v)) slowT = Math.max(slowT, .3); }
 }
@@ -890,7 +901,7 @@ function die(f) {                                                    // off the 
   if (f.vic) drop(f); if (f.skew) unpin(f);
   if (f.holder) { const h = f.holder; if (h.skew === f) h.skew = null; h.vic = f.holder = null; if (h.state === 'hold') h.state = 'free'; }
   f.state = 'dead'; if (ours(f)) shake = Math.max(shake, 12);
-  if (f.rose && !over && !f.summ) scored(1 - f.team, f);           // a champion off or out is 3 points to the other side (a summon: nothing)
+  if (f.rose && !over && !f.summ) { scored(1 - f.team, f); const w = heroOf(1 - f.team); if (w) w.flT = T + .3; }      // a champion off or out is 3 points to the other side (a summon: nothing), and theirs twirls its blade
   if (f.rose && !over && (!f.summ || T - f.hitBy < 2)) mend(heroOf(1 - f.team), f.summ ? .25 : 1);      // a kill heals: taking a champion's life, all of it; knocking out one of the Chieftain's clan, a quarter
   if (!f.cut) puff(clamp(f.x, -AR.hw - 200, AR.hw + 200), Math.max(f.y, AR.kill), clamp(f.z, -AR.hd - 200, AR.hd + 200), 26, f.col, 700, 600, .8);      // (cut to pieces: the pieces are what's left)
   snd(260, .5, .35, 'sawtooth', 36, 1400);
@@ -1420,7 +1431,8 @@ function pose(f) {                                                   // local co
   const s = f.state, a = f.atk, t = f.t, w = f.walk, sp = hyp(f.vx, f.vz), mv = f.ground ? Math.min(1, sp/190) : 0, fx = Math.sin(f.a), fz = Math.cos(f.a),
         mf = sp > 1 ? (f.vx*fx + f.vz*fz)/sp : 0, ms = sp > 1 ? (f.vx*fz - f.vz*fx)/sp : 0;       // which way the feet are going, relative to facing
   let hy = 36 + Math.sin(T*5 + f.id*2)*1.3, lean = 4 + mv*5*mf, tilt = mv*4*ms, hR = [20, 60, 8], hL = [11, 53, -8], fR, fL;
-  if (f.ground) { const sw = Math.cos(w)*17*mv, up = Math.sin(w)*10*mv; fR = [9*(1 - mv) + sw*mf, Math.max(0, up), 7 + sw*ms]; fL = [-9*(1 - mv) - sw*mf, Math.max(0, -up), -7 - sw*ms]; hR[0] -= sw*.3*mf; hL[0] += sw*.3*mf; }
+  const st = armed(f) && s === 'free' && f.ctl.hold && !auto(f);    // battle stance: feet wider apart, and shuffling as it edges about rather than crossing
+  if (f.ground) { const A = st ? 7 : 17, b = st ? 14 : 9, g = st ? .3 : 1, sw = Math.cos(w)*A*mv, up = Math.sin(w)*(st ? 5 : 10)*mv; fR = [b*(1 - mv*g) + sw*mf, Math.max(0, up), (st ? 11 : 7) + sw*ms]; fL = [-b*(1 - mv*g) - sw*mf, Math.max(0, -up), -(st ? 11 : 7) - sw*ms]; hR[0] -= sw*.3*mf; hL[0] += sw*.3*mf; }
   else { const k = clamp(f.vy/500, -1, 1); fR = [8, 14 + k*10, 7]; fL = [-8, 7 + k*7, -7]; hR = [18, 84 - k*6, 12]; hL = [-12, 80 - k*8, -12]; hy = 38; }
   if (f.stun > 0) { lean = -11; hR = [-2, 76, 10]; hL = [-15, 62, -10]; }
   else if (s === 'atk') {
@@ -1453,7 +1465,12 @@ function pose(f) {                                                   // local co
   else if (s === 'parry') { hy = 33; lean = 10; hR = [36, 72, 13]; hL = [33, 60, -13]; }      // palms out, ready to turn the hit aside
   else if (s === 'rise') { hR = [8, 97, 11]; hL = [4, 97, -11]; }
   else if (s === 'up') { const k = Math.min(1, t/.3); hy = lerp(13, 36, k); lean = lerp(16, 4, k); hR = [16, lerp(4, 60, k), 8]; hL = [-8, lerp(4, 53, k), -8]; }
-  if (armed(f)) [hy, lean, hR, hL, fR, fL] = grip(f, hy, lean, hR, hL, fR, fL);      // a laser sword in hand: see grip
+  if (armed(f)) [hy, lean, tilt, hR, hL, fR, fL] = grip(f, hy, lean, tilt, hR, hL, fR, fL);      // a laser sword in hand: see grip
+  const J = f.jolt, j = J ? (T - J.t)/J.d : 1;                       // knocked about (hit, blocked, parried, dodged): thrown the way the blow pushed it, quickly, then settling
+  if (j >= 0 && j < 1 && s !== 'rag' && s !== 'held' && s !== 'pin') { const fb = J.dx*fx + J.dz*fz, sd = J.dx*fz - J.dz*fx, m = J.k*(j < .2 ? ez(j/.2) : 1 - ez((j - .2)/.8)), lift = J.k > .8 ? 7*m : 0;
+    hy -= 4*m; lean += fb*16*m; tilt += sd*14*m; hR = [hR[0] + fb*8*m, hR[1] + lift, hR[2] + sd*5*m]; hL = [hL[0] + fb*8*m, hL[1] + lift, hL[2] + sd*5*m];      // (reeling: arms flung up)
+    if (f.ground) { fR = [fR[0] + fb*6*m, fR[1], fR[2] + sd*6*m]; fL = [fL[0] + fb*12*m, fL[1], fL[2] + sd*6*m]; } }      // a stagger step, the back foot first
+  if (f.stun > .3 && f.ground) { const wz = clamp((f.stun - .3)/.4, 0, 1); tilt += Math.sin(T*6.3 + f.id)*5*wz; lean += Math.sin(T*4.1 + f.id)*3*wz; }      // dazed: woozy on its feet
   [hy, lean, tilt, hR, hL, fR, fL] = ease(f, hy, lean, tilt, hR, hL, fR, fL);      // and eased from the last pose
   const ny = hy + Math.sqrt(1156 - lean*lean - tilt*tilt), eR = ik3(lean, ny, tilt, hR[0], hR[1], hR[2], 15, 15, -.4, -1, .5), eL = ik3(lean, ny, tilt, hL[0], hL[1], hL[2], 15, 15, -.4, -1, -.5),
         kR = ik3(0, hy, 0, fR[0], fR[1], fR[2], 19, 19, 1, .3, 0), kL = ik3(0, hy, 0, fL[0], fL[1], fL[2], 19, 19, 1, .3, 0);
@@ -1823,6 +1840,7 @@ function step() {
   for (const f of F) { const all = foes(f); f.o = nearest(f, all.filter(o => !o.summ && gap(f, o) < 260)) || nearest(f, all) || NOBODY; }      // who each fighter squares up to: a champion close by before a summon (they score nothing)
   for (const f of F) if (auto(f)) think(f, f.o);
   for (const f of F) stepF(f, f.o);
+  spaceOut();                                                           // nobody stands inside anybody else
   stepShots(); landHeld();
   for (const f of F) if (f.summ && f.state !== 'dead') {             // a Chieftain's clan fades away unless the Chieftain keeps landing hits (see hit), and it can't outlast the Chieftain
     const h = heroOf(f.team);
@@ -1838,6 +1856,13 @@ function step() {
   stepEls(); stepFx(DT);
 }
 const GD = {wallCD: 1, state: 'gib', rg: false};                    // stands in for a fighter where hitWorld asks after one
+const roomy = f => live(f) && f.ground && !f.ko && !(f.frozen > 0) && (f.state === 'free' || f.state === 'atk' || f.state === 'block' || f.state === 'parry' || f.state === 'up') && !f.cin && !f.skew && !f.vic && !f.holder;
+function spaceOut() {                                                    // two fighters on their feet closer than a body's width: eased apart a little each tick, so blades and bodies don't end up inside each other
+  for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) { const a = F[i], b = F[j]; if (!roomy(a) || !roomy(b)) continue;
+    const dx = b.x - a.x, dz = b.z - a.z, d = hyp(dx, dz), m = 34; if (d >= m || d < .01) continue;
+    const p = (m - d)*.25/d, ok = (x, z) => Math.abs(x) < AR.hw - 12 && Math.abs(z) < AR.hd - 12;      // (never eased off the edge)
+    if (ok(a.x - dx*p, a.z - dz*p)) { a.x -= dx*p; a.z -= dz*p; } if (ok(b.x + dx*p, b.z + dz*p)) { b.x += dx*p; b.z += dz*p; } }
+}
 function stepFx(dt) {                                                // dust and shock rings, one tick on: the world tick runs this, and so does an online guest's phone
   for (let i = gibs.length; i--;) { const g = gibs[i]; if ((g.t += dt) > g.life) { gibs.splice(i, 1); continue; }      // pieces of someone a crit cut up: tumbling, landing, trailing their cutter's element
     for (const p of g.pts) { const vx = (p.x - p.px)*.995, vy = (p.y - p.py)*.995, vz = (p.z - p.pz)*.995; p.px = p.x; p.py = p.y; p.pz = p.z; p.x += vx; p.y += vy - RG*dt*dt; p.z += vz; p.c = 0; }
