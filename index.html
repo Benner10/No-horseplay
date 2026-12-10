@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>No Horseplay</title>
-<meta name="claude:search" content="No Horseplay is a stick figure laser-sword duel on a Scottish Highlands hilltop, played on a phone with your thumb on a circle at the bottom of the screen. Drag it to walk, tap to jump, hold it still for battle stance, then swipe toward the front to stab or a side to slash, saw side to side to slash back and forth, and pull back to guard. When a blow is coming, the part of your circle to swipe toward lights up pink, so you can knock their swing aside or parry it, then fill your crit bar to run your rival through. Take a life to heal. Over the circle sit two of your champion’s powers and two abilities like Bomb, Arrows, Snare, Gust and Blink, each on its own recharge: tap one to use it on your rival, or drag it onto the hill to aim it. Win gold and trophies, and spend them in the shop on new champions and abilities. A brawler in the spirit of Gang Beasts, against the computer or a friend online.">
+<meta name="claude:search" content="No Horseplay is a stick figure laser-sword duel on a Scottish Highlands hilltop, played by touch on a phone. Tap to jump, drag to walk, hold your finger still for battle stance, then swipe ahead to stab or to the side to slash, saw side to side to slash back and forth, and pull back to guard. When a blow is coming, the part of the circle under your fighter to swipe toward lights up pink, so you can knock their swing aside or parry it, then fill your crit bar to run your rival through. Take a life to heal. Along the bottom sit two of your champion’s powers and two abilities like Bomb, Arrows, Snare, Gust and Blink, each on its own recharge: tap one to use it on your rival, or drag it onto the hill to aim it. Win gold and trophies, and spend them in the shop on new champions and abilities. A brawler in the spirit of Gang Beasts, against the computer or a friend online.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
@@ -209,7 +209,7 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
   <symbol id="i-chest" viewBox="0 0 66 58"><path d="M5 26h56v26a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#B0763A" stroke="#0E1A13" stroke-width="3.5" stroke-linejoin="round"/><path d="M5 26V18A13 13 0 0 1 18 5h30a13 13 0 0 1 13 13v8z" fill="#C98A4B" stroke="#0E1A13" stroke-width="3.5" stroke-linejoin="round"/>
     <path d="M5 26h56" stroke="#0E1A13" stroke-width="3.5"/><path d="M14 5.5v49M52 5.5v49" stroke="#7A4A1E" stroke-width="5"/><rect x="26" y="20" width="14" height="16" rx="3" fill="#F7B500" stroke="#0E1A13" stroke-width="3"/><circle cx="33" cy="27" r="2.5" fill="#0E1A13"/></symbol>
 </svg>
-<canvas id="cv" aria-label="The battle. On the circle at the bottom: tap to jump, swipe to jump that way, drag to walk. Hold still for battle stance, then swipe to swing or pull back to guard. Tap a power or ability over the circle to use it, or drag it onto the hill to aim it."></canvas>
+<canvas id="cv" aria-label="The battle. Tap to jump, swipe to jump that way, drag to walk. Hold still for battle stance, then swipe to swing or pull back to guard. Tap a power or ability along the bottom to use it, or drag it onto the hill to aim it."></canvas>
 
 <div class="ov hub" id="menu">
   <header class="bar">
@@ -256,7 +256,7 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
         <h2 id="deckH">Deck</h2>
         <div class="els" id="els" role="group" aria-label="Champion"></div>
         <h3>Your set</h3>
-        <p class="tip">Two of your champion's powers and two abilities, in the order they sit over your circle in a battle. Tap one, then another of the same kind, to swap them.</p>
+        <p class="tip">Two of your champion's powers and two abilities, in the order they sit along the bottom in a battle. Tap one, then another of the same kind, to swap them.</p>
         <div class="row" id="cards"></div>
         <p class="cardTxt" id="cardTxt" aria-live="polite">Tap a power or ability to see what it does.</p>
         <h3>The rest</h3>
@@ -298,7 +298,7 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
     <h3>Healing</h3>
     <p>There's no healing. Take one of their lives and your champion's health comes all the way back. Knock out one of the Chieftain's clan and you get a quarter of it back.</p>
     <h3>Powers and abilities</h3>
-    <p>Your champion comes onto the hill by itself, and comes back by itself a few seconds after it falls (your circle counts down). Over your circle sit four buttons: two of your champion's powers on the left, two abilities on the right. Each one recharges on its own after you use it.</p>
+    <p>Your champion comes onto the hill by itself, and comes back by itself a few seconds after it falls. Along the bottom sit four buttons: two of your champion's powers on the left, two abilities on the right. Each one recharges on its own after you use it.</p>
     <ul>
       <li>Tap one to use it on whoever you're fighting.</li>
       <li>Or drag it up onto the hill and let go to aim it there.</li>
@@ -317,21 +317,20 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
     <h3>Gold and trophies</h3>
     <p>Battles win you gold, and more on Hard. Lose and you still get a little. Wins earn trophies and losses cost some. Spend gold in the Shop, where a free chest of gold is waiting every four hours.</p>
     <h3>Fighting</h3>
-    <p>You fight with your thumb on the circle at the bottom of the screen. It's the same circle as the one under your champion, in four parts turned the way your champion faces: front, back, and a side each side.</p>
     <dl>
       <dt>Tap</dt><dd>Jump. Tap again in the air for a second jump, with a flip.</dd>
       <dt>Swipe</dt><dd>Jump that way. In the air, swipe to move about.</dd>
-      <dt>Drag</dt><dd>Walk that way.</dd>
-      <dt>Hold</dt><dd>Battle stance: put your thumb on the circle and keep it still for a moment. Both sides of the screen glow gold. Keep your thumb down for the rest. In battle stance, the part your thumb is heading for lights up, and when you swing, the part your swing goes to.</dd>
-      <dt>Swipe toward the front</dt><dd>Stab: a lunge that drives them back. The front is the way your champion faces, which is toward whoever it's fighting once they're close.</dd>
-      <dt>Swipe toward a side</dt><dd>Slash that way. Saw your thumb from side to side, without lifting it, and the blade goes back and forth with it, up to three swings in a row before you settle. A swing carries you in to whoever is close. Pull back as it follows through and you're straight onto guard.</dd>
-      <dt>Pull back</dt><dd>Guard, lighting the back. Draw your thumb toward the back of the circle and keep it there. Your champion turns to meet whoever is attacking and puts its blade in the way, and the sides of the screen glow white. Every blow you block wears your guard down, and if it wears through you're left dazed. Your blade bats arrows, fireballs, poison, ice and bombs aside too, and holds off a blast in front of you. Move your thumb ahead or across again and you're straight back to swinging.</dd>
+      <dt>Drag</dt><dd>Walk.</dd>
+      <dt>Hold</dt><dd>Battle stance: put your finger down and keep it still for a moment. Both sides of the screen glow gold. Keep your finger down for the rest.</dd>
+      <dt>Your circle</dt><dd>The circle under your champion has four parts, turned the way it faces: front, back, and a side each side. In battle stance, the part your finger is heading for lights up, and when you swing, the part your swing goes to.</dd>
+      <dt>Swipe ahead</dt><dd>Stab, lighting the front: a lunge that drives them back. Ahead is the way your champion faces, which is toward whoever it's fighting once they're close.</dd>
+      <dt>Swipe to the side</dt><dd>Slash that way, lighting that side. Saw your finger from side to side, without lifting it, and the blade goes back and forth with it, up to three swings in a row before you settle. A swing carries you in to whoever is close. Pull back as it follows through and you're straight onto guard.</dd>
+      <dt>Pull back</dt><dd>Guard, lighting the back. Draw your finger back, away from the way you face, and keep it there. Your champion turns to meet whoever is attacking and puts its blade in the way, and the glow turns white. Every blow you block wears your guard down, and if it wears through you're left dazed. Your blade bats arrows, fireballs, poison, ice and bombs aside too, and holds off a blast in front of you. Move your finger ahead or across again and you're straight back to swinging.</dd>
       <dt>Drag slowly</dt><dd>Edge that way, still in battle stance.</dd>
-      <dt>Tap a fighter</dt><dd>On the hill, tap one of your fighters to drive it.</dd>
     </dl>
     <h3>Reading a fight</h3>
     <dl>
-      <dt>Pink on your circle</dt><dd>A blow is coming at you. Both your circles, the one under your champion and the one under your thumb, light up pink on the part to swipe toward to stop it, with a pink arc closing in on it. The blow lands as the arc reaches the circle. In battle stance, the side of the screen to swing toward glows pink too (both sides: pull back).</dd>
+      <dt>Pink on your circle</dt><dd>A blow is coming at you. The circle under your champion lights up pink on the part to swipe toward to stop it, with a pink arc closing in on it. The blow lands as the arc reaches the circle. In battle stance, the side of the screen to swing toward glows pink too (both sides: pull back).</dd>
       <dt>Their circle</dt><dd>The enemy's circle shows up under it too, with the part its swing is coming from lit red, and a red arc closing in. Watch its laser sword: it's drawn back, and burns brighter, as the strike winds up.</dd>
       <dt>Pink on a side</dt><dd>A cut across. Slash toward the pink side as the arc closes: your blade catches theirs and pushes it on aside. They're dazed and wide open, so go for the kill. Slash the other way and the blades just meet in a shower of sparks, and you both bounce apart. Pulling back only blocks a cut across.</dd>
       <dt>Pink at the back</dt><dd>A stab, or a cut straight up or down. Pull back as the arc closes to parry it: your blade knocks theirs aside and they're left dazed. Pull back earlier and you simply block it.</dd>
@@ -339,7 +338,7 @@ button.stk:active,.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--
       <dt>Swing after a parry or a dodge</dt><dd>After a parry, or knocking their swing aside, a riposte: a lunging stab. After a dodge, a dashing rising cut. Neither can be blocked or parried.</dd>
     </dl>
     <h3>Grabs</h3>
-    <p>Hold the circle still beside someone who is down or frozen to grab them, then swipe to throw them before they wriggle free.</p>
+    <p>Hold beside someone who is down or frozen to grab them, then swipe to throw them before they wriggle free.</p>
     <h3>The crit bar</h3>
     <p>Under each side's lives is its champion's crit bar, in three parts. A big blow that lands (a stab, an overhead or rising cut, a riposte) fills a part. A quick cut across fills an eighth, and a parry or a dodge a sixth. Take a blow, or have yours blocked, parried or dodged, and it drains.</p>
     <p>Three big blows in a row fill it: the bar flashes and the sword blazes. The next sword blow that lands is a crit, and how you swung decides which:</p>
@@ -1662,8 +1661,8 @@ function think(f, o) {
   else if (!tame && f.ground && dist > CUTR + 5 && dist < 240 && r < .05 + .1*s + (f.pow >= 100 ? .1 : 0) && clear(ux, uz)) { jump(ux, uz); A.jk = 1.2; A.t += .35 + (1 - s)*.5; }      // now and then, jump in with a flying kick
   else go(dist > 70 + ex ? 1 : dist < 46 + ex*.3 ? -.5 : 0);
 }
-// ---------- touch: your pick is driven from the circle at the bottom. Tap a power or ability over it to use it on whoever you're fighting, or drag it onto the hill to aim it. Tap one of your fighters on the hill to pick it ----------
-// On the circle: tap, jump. Swipe: jump that way. Drag: walk. Hold still: battle stance, where a swipe swings and drawing the thumb back guards.
+// ---------- touch: tap one of your fighters to pick it, then tap, swipe, hold and drag anywhere on the field to control it. Tap a power or ability along the bottom to use it on whoever you're fighting, or drag it onto the field to aim it ----------
+// Tap: jump. Swipe: jump that way. Drag: walk. Hold still: battle stance, where a swipe swings and drawing the finger back guards.
 const TP = new Map(), now = () => performance.now();
 function reach(f, x, y) {                                            // how far the finger is from this fighter's body on screen, head to feet
   const h = f.P[0], m = f.P[8], n = f.P[10], a = P3(h.x, h.y, h.z), b = P3((m.x + n.x)/2, (m.y + n.y)/2, (m.z + n.z)/2);
@@ -1713,20 +1712,20 @@ cv.addEventListener('pointerdown', e => {
   if (watch) return toMenu();
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   const x = e.clientX, y = e.clientY, t = now();
-  if (y > H - BAR) {                                                 // the controls
-    if (round || !hands[0]) return;
-    const L = hud(), i = hyp(x - L.cx, y - L.cy) < L.r + 9*U ? -1 : L.btn.findIndex(b => hyp(x - b.x, y - b.y) < L.b + 9*U);      // (the circle first: a thumb near its edge is still on it)
-    if (i >= 0) { if (!sum) sum = {id: e.pointerId, x, y, x0: x, y0: y, i}; return; }      // a power or ability: let go where it is to use it on whoever you're fighting, or drag it up onto the hill to aim it
-    if (!sel) return;                                                // anywhere else down here is the circle: your pick's controls (nobody to drive while your champion's on its way back)
-    sel.touchT = T;
-    TP.set(e.pointerId, {f: sel, pad: true, x0: x, y0: y, ax: x, ay: y, x, y, rx: x, ry: y, rt: t, t0: t, lt: t, h: [[t, x, y]], max: 0, lock: false, hold: false});
-    return;
+  if (y > H - BAR) {                                                 // along the bottom: a power or ability (the nearest one). Let go where it is to use it on whoever you're fighting, or drag it up onto the field to aim it
+    if (sum || round || !hands[0]) return;
+    const L = hud(); let i = 0; L.btn.forEach((b, j) => { if (hyp(x - b.x, y - b.y) < hyp(x - L.btn[i].x, y - L.btn[i].y)) i = j; });
+    sum = {id: e.pointerId, x, y, x0: x, y0: y, i}; return;
   }
   if (round) return;
-  const u = under(x, y); if (u && !u.team && !u.summ && u !== sel) { choose(u); switched = true; }      // on the hill: tap one of your fighters to drive it
+  const u = under(x, y), picked = !!u && !u.team && !u.summ && u !== sel;       // on another of your fighters (not on an enemy): switch to it
+  if (picked) { choose(u); switched = true; }
+  if (!sel) return;
+  sel.touchT = T;
+  TP.set(e.pointerId, {f: sel, picked, x0: x, y0: y, ax: x, ay: y, x, y, rx: x, ry: y, rt: t, t0: t, lt: t, h: [[t, x, y]], max: 0, lock: false, hold: false});
 });
-const HOLDT = 70, HOLDR = 20, TAPT = 200;                           // a press counts as held (battle stance) once it's been down this long (ms) without straying this far (px); let go sooner than TAPT without moving, and it was a tap
-const holdOn = (p, t) => { if (!p.hold && p.max < HOLDR && t - p.t0 > HOLDT) { p.hold = true; p.gx = p.x; p.gy = p.y; moves++; } };
+const HOLDT = 110, HOLDR = 16, TAPT = 200;                           // a press counts as held (battle stance) once it's been down this long (ms) without straying this far (px); let go sooner than TAPT without moving, and it was a tap
+const holdOn = (p, t) => { if (!p.hold && p.max < HOLDR && t - p.t0 > (p.picked ? 320 : HOLDT)) { p.hold = true; p.gx = p.x; p.gy = p.y; moves++; } };      // (a moment longer if that press also picked a fighter)
 cv.addEventListener('pointermove', e => {
   if (sum && sum.id === e.pointerId) { sum.x = e.clientX; sum.y = e.clientY; return; }
   const p = TP.get(e.pointerId); if (!p) return;
@@ -1746,7 +1745,7 @@ cv.addEventListener('pointermove', e => {
 const lift = e => {
   if (sum && sum.id === e.pointerId) {                               // let go where it started: used on whoever you're fighting. Let go over the hill: it lands under your finger (a blast or power-up goes off round your champion either way)
     const far = hyp(sum.x - sum.x0, sum.y - sum.y0) > 14*U, id = hands[0].d[sum.i];
-    if (e.type === 'pointerup' && (!far || sum.y < H - BAR - 6)) {
+    if (e.type === 'pointerup' && (!far || sum.y < H - BAR - 6)) {      // (dragged about along the bottom and let go there: nothing)
       const [gx, gz] = far ? groundAt(sum.x, sum.y) : autoAim(0, id), cd = hands[0].cd[sum.i] > 0;
       const why = cd ? play(0, sum.i, gx, gz) : NET.g ? netPlay(sum.i, far ? gx : undefined, gz) : play(0, sum.i, gx, gz);      // (online, the host aims a tap: it knows where everyone really is)
       if (why) { nope = T + .5; nopeSlot = sum.i; toast = {s: why, t: T}; }
@@ -1758,13 +1757,13 @@ const lift = e => {
   p.x = e.clientX; p.y = e.clientY; p.max = Math.max(p.max, hyp(p.x - p.x0, p.y - p.y0));      // a quick flick can end before its last move is reported: where the finger left is where it got to
   if (p.max < 16) {
     if (p.swiped) {}                                                 // the end of a swipe: nothing more
-    else if (!p.hold || now() - p.t0 < TAPT) { order(sel, {k: 'tap', t: .3}); moves++; }      // a tap (however briefly it counted as held): a jump. A longer press was battle stance, let go now
+    else if (!p.picked && (!p.hold || now() - p.t0 < TAPT)) { order(sel, {k: 'tap', t: .3}); moves++; }      // a tap (however briefly it counted as held): a jump. A longer press was battle stance, let go now; a tap that picked a fighter only picks it
   }
   else if (!p.lock) swipe(p);
 };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 cv.addEventListener('contextmenu', e => e.preventDefault());
-function readTouch() {                                               // every thumb on the circle steers your pick
+function readTouch() {                                               // every finger on the field steers your pick
   const f = sel; if (!f) return;
   const t = now(); let on = false;
   for (const p of TP.values()) {
@@ -2029,7 +2028,7 @@ function segs4(seg, a0, lit, lc, base, k, cn, mine) {                // a circle
     else if (on) { seg(z0, z1, INK, 15, .95); seg(z0, z1, lc, 10, 1); seg(z0 + .06, z1 - .06, WHITE, 3.5, .9); }
     else { seg(z0, z1, INK, mine ? 9 : 7, (mine ? .65 : .55)*k); seg(z0, z1, base, mine ? 5 : 3.5, (mine ? lit >= 0 ? .55 : .9 : .45)*k); } });
 }
-function circle(f, x, z, w) {                                        // the circle under a fighter, in four parts. Yours lights the way your swing goes, and in pink the part to push toward when a blow's coming.
+function circle(f, x, z, w) {                                        // the circle under a fighter, in four parts. Yours lights the way your swing goes, and in pink the part to swipe toward when a blow's coming.
   const mine = f === sel, a0 = facing(f), k = mine ? (auto(f) ? .55 : 1) : .8, base = mine && stK > .5 ? bladeCol(f) : WHITE;      // An enemy's, swinging at you, lights the way its swing is coming, in red, with a red arc closing in on it till the blow lands
   const [lit, lc] = mine ? litOf(f) : [segOf(f), segOf(f) === 2 ? CREAM : '#FF4D3A'], cn = mine ? counter(f) : null, seg = (h0, h1, col, lw, al) => arc3(x, z, 30, h0, h1, col, lw, al);
   segs4(seg, a0, lit, lc, base, k, cn, mine);
@@ -2078,26 +2077,11 @@ function drawSlot(id, x, y, rad, el, k, can, lift) {                // a power o
   else if (!can) { c.fillStyle = 'rgba(12,20,16,.5)'; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill(); }
   c.restore();
 }
-function hud() {                                                     // where the bottom controls sit: the circle at the bottom middle, and your four buttons in an arc over it, two powers on the left, two abilities on the right
-  const u = U, r = 46*u, cx = W/2, cy = H - 18*u - r, b = 24*u, o = r + 10*u + b;      // (BAR is set to fit them)
-  return {cx, cy, r, b, btn: [-76, -28, 28, 76].map(d => ({x: cx + Math.sin(d*PI/180)*o, y: cy - Math.cos(d*PI/180)*o}))};
+function hud() {                                                     // where your four buttons sit: in a row along the bottom, up off the very edge. Two powers, a gap, two abilities
+  const u = U, b = 26*u, y = H - 20*u - b, g = 2*b + 12*u, m = 14*u;      // (BAR is set to fit them)
+  return {b, btn: [-1.5, -.5, .5, 1.5].map(k => ({x: W/2 + k*g + Math.sign(k)*m, y}))};
 }
 const rdy = [0, 0, 0, 0], rdyK = [0, 0, 0, 0];                       // when each button last came off recharge, for its flash
-function drawPad(L) {                                                // the circle at the bottom: your pick's circle again, flat, turned the way it faces on screen. Your thumb walks, swings and guards on it
-  const {cx, cy, r} = L, u = U, f = sel && live(sel) ? sel : null, p = [...TP.values()].find(q => q.pad && q.f === f);
-  c.fillStyle = 'rgba(5,14,9,.55)'; c.beginPath(); c.arc(cx, cy, r + 9*u, 0, 7); c.fill(); c.strokeStyle = 'rgba(241,230,200,.22)'; c.lineWidth = 2*u; c.stroke();
-  const seg = (h0, h1, col, lw, al) => { c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = lw*u*1.15; c.beginPath(); c.arc(cx, cy, r, h0 - PI/2, h1 - PI/2); c.stroke(); c.globalAlpha = 1; };      // heading 0 is up the screen, a quarter turn is to the right
-  if (!f) { seg(0, 2*PI, INK, 9, .5); seg(0, 2*PI, WHITE, 5, .25); const back = Math.ceil(backT[0] - T);      // nobody to drive: while your champion's on its way back, the seconds till it's here
-    if (lives[0] > 0 && !over && back > 0) { const px = r*.8; c.font = '800 ' + px + 'px ' + DISP; c.textAlign = 'center'; c.lineWidth = px*.2; c.strokeStyle = INK; c.strokeText(back, cx, cy + px*.36); text(back, cx, cy + px*.36, px, WHITE); }
-    return; }
-  const [lit, lc] = litOf(f), cn = counter(f), a0 = facing(f);
-  segs4(seg, a0, lit, lc, stK > .5 ? bladeCol(f) : WHITE, auto(f) ? .55 : 1, cn, true);
-  if (cn) { const [h0, h1] = SEGS[cn.p], rr = r*(.3 + .55*cn.w); c.lineWidth = 8*u; c.strokeStyle = INK; c.globalAlpha = .8; c.beginPath(); c.arc(cx, cy, rr, a0 + h0 + .1 - PI/2, a0 + h1 - .1 - PI/2); c.stroke();
-    c.globalAlpha = 1; c.lineWidth = 4.5*u; c.strokeStyle = PINK; c.stroke(); }      // an arc coming out to meet it: the blow lands as it reaches the circle
-  let kx = 0, ky = 0; if (p) { const dx = p.x - p.x0, dy = p.y - p.y0, d = hyp(dx, dy), m = Math.min(1, r*.62/(d || 1)); kx = dx*m; ky = dy*m; }      // your thumb: where it's got to from where it went down
-  const kc = !p ? 'rgba(241,230,200,.5)' : p.def ? CREAM : p.hold ? bladeCol(f) : WHITE;
-  c.fillStyle = INK; c.beginPath(); c.arc(cx + kx, cy + ky, (p ? 17 : 9)*u, 0, 7); c.fill(); c.fillStyle = kc; c.beginPath(); c.arc(cx + kx, cy + ky, (p ? 14 : 6.5)*u, 0, 7); c.fill();
-}
 let drawT = 0;
 function draw() {
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.lineCap = c.lineJoin = 'round'; c.textBaseline = 'alphabetic';
@@ -2208,10 +2192,10 @@ function draw() {
         tag = (s, x, y) => { c.font = '800 ' + 17*u + 'px ' + DISP; const tw = c.measureText(s).width + 18*u; x = clamp(x, tw/2 + 6, W - tw/2 - 6);
           c.fillStyle = CREAM; rrect(x - tw/2, y - 16*u, tw, 24*u, 6*u); c.fill(); c.strokeStyle = BOARD; c.lineWidth = 2; c.stroke(); text(s, x, y + 2*u, 17*u, BOARD); },
         lines = (ls, y) => { const px = Math.min(16*u, W/27); c.lineWidth = px*.3; c.strokeStyle = INK; c.font = '800 ' + px + 'px ' + DISP; c.textAlign = 'center'; ls.forEach((t, i) => { c.strokeText(t, W/2, y + i*px*1.25, W - 16); text(t, W/2, y + i*px*1.25, px, WHITE, 0, W - 16); }); };
-  if (!watch && hands[0] && mode === 'fight') {                    // the controls: your two powers and two abilities over the circle you fight with
+  if (!watch && hands[0] && mode === 'fight') {                    // along the bottom: your two powers and two abilities
     const L = hud(), H0 = hands[0], no = T < nope, held = sum ? H0.d[sum.i] : null, block = moveBlock(0), hero = heroOf(0);
     c.fillStyle = BOARD; rrect(8, H - BAR + 4*u, W - 16, BAR - 10*u, 10*u); c.fill(); c.strokeStyle = 'rgba(241,230,200,.28)'; c.lineWidth = 2*u; rrect(12*u, H - BAR + 8*u, W - 24*u, BAR - 18*u, 7*u); c.stroke();
-    drawPad(L); c.globalAlpha = .55; for (const sd of [-1, 1]) text(sd < 0 ? 'Powers' : 'Abilities', L.cx + sd*(L.r + 54*u), L.cy + 30*u, 12*u, CREAM, 'center'); c.globalAlpha = 1;
+    c.beginPath(); c.moveTo(W/2, L.btn[0].y - L.b*.6); c.lineTo(W/2, L.btn[0].y + L.b*.6); c.stroke();      // between powers and abilities
     H0.d.forEach((id, i) => { const C = CARDS[id], b = L.btn[i], k = 1 - H0.cd[i]/C.cd, can = !round && !(C.type === 'move' && block) && !(id === 'blink' && !hero);
       if (k >= 1 && rdyK[i] < 1) rdy[i] = T; rdyK[i] = k;
       const x = b.x + (no && i === nopeSlot ? Math.sin(T*50)*3*u : 0), fl = T - rdy[i];
@@ -2229,8 +2213,8 @@ function draw() {
     if (toast && T - toast.t < 1.4) { c.globalAlpha = clamp((1.4 - (T - toast.t))*3, 0, 1); tag(toast.s, W/2, H - BAR - 16*u); c.globalAlpha = 1; }
   }
   if (play && !round) {                                              // nothing written over the fighters: a reminder or two, just above the bar, until you've got the hang of it
-    const n = F.filter(f => !f.team).length,
-          hint = H < 430 && W > H && fightT < 10 ? ['Turn your phone upright for a bigger field.'] : !n ? ['Your champion is on its way.'] : moves < 10 ? ['Drag the circle below to walk, tap it to jump.', 'Hold it still, then swipe to swing,', 'or pull back to guard.'] : null;
+    const n = F.filter(f => !f.team).length, back = Math.ceil(backT[0] - T),
+          hint = H < 430 && W > H && fightT < 10 ? ['Turn your phone upright for a bigger field.'] : !n ? [back > 0 && lives[0] > 0 ? 'Your champion is back in ' + back + '.' : 'Your champion is on its way.'] : moves < 10 ? ['Tap to jump. Hold still for battle stance,', 'then swipe to swing, or pull back to guard.'] : null;
     c.globalAlpha = .92; if (hint) lines(hint, H - BAR - 14*u - (hint.length - 1)*Math.min(16*u, W/27)*1.25); c.globalAlpha = 1;
   } else if (watch && mode === 'fight') { c.globalAlpha = .85; lines(['Tap anywhere to stop watching'], H - 12*u); c.globalAlpha = 1; }
   if (splash && splash.t < 1.4) {
@@ -2238,6 +2222,8 @@ function draw() {
     c.globalAlpha = splash.t > 1 ? (1.4 - splash.t)/.4 : 1; c.font = '800 ' + sz + 'px ' + DISP; c.textAlign = 'center';
     c.lineWidth = sz*.16; c.strokeStyle = BOARD; c.strokeText(splash.s, W/2, H*.36, W*.9); c.fillStyle = splash.col || GORSE; c.fillText(splash.s, W/2, H*.36, W*.9); c.globalAlpha = 1;
   }
+  c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 4;            // faint trace of your drag
+  for (const p of TP.values()) if (p.max >= 16) { c.beginPath(); c.moveTo(p.ax, p.ay); c.lineTo(p.x, p.y); c.stroke(); }
 }
 
 // ---------- online: two phones, one match ----------
@@ -2672,7 +2658,7 @@ function drawShop() {
 // ----- finding a match: a wait while it looks, the opponent it found, then the battle -----
 const foe = {name: 'CPU', el: 0, cups: 0};                           // who the computer is playing as this match
 const NAMES = ['Hamish', 'Morag', 'Callum', 'Isla', 'Angus', 'Fiona', 'Rab', 'Kirsty', 'Dougal', 'Ailsa', 'Fergus', 'Eilidh', 'Lachie', 'Mhairi', 'Euan', 'Shona'];
-const TIPS = ['Keep your thumb down on the circle and saw it side to side: the blade goes back and forth with it.', 'When a blow is coming, a part of your circle pulses pink. Swipe toward it as the arc closes.', 'Pink at the back of your circle? Pull back to parry the stab.',
+const TIPS = ['Keep your finger down and saw it side to side: the blade goes back and forth with it.', 'When a blow is coming, a part of your circle pulses pink. Swipe toward it as the arc closes.', 'Pink at the back of your circle? Pull back to parry the stab.',
   'Pull back to guard: your blade bats fireballs, arrows and bombs aside.', 'Take one of their lives and your health comes all the way back.', 'Three big blows fill the crit bar. Then how you swing decides the crit.',
   'A Gust near the edge can throw them right off the hill.', 'Snare them, then swing: dazed and caught with a full crit bar, they get a backflip stab.', 'Tap a power or ability to use it on whoever you\u2019re fighting. Drag it onto the hill to aim it.',
   'Overhead cuts wear a block down fastest.', 'Knocked off the edge? Swipe back toward the hill for your second jump.'];
@@ -2716,7 +2702,7 @@ function frame(ms) {
 }
 function fit() {
   dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr;
-  U = clamp(Math.min(W, H)/390, 1, 1.5); BAR = 174*U; TOP = 54*U; fl = 3.2*Math.min(W, H*.6);      // a long lens: the far end of the field stays readable
+  U = clamp(Math.min(W, H)/390, 1, 1.5); BAR = 88*U; TOP = 54*U; fl = 3.2*Math.min(W, H*.6);      // a long lens: the far end of the field stays readable
   if (!$('menu').hidden) pagesEl.scrollTo({left: $(cur).offsetLeft}); if (AR) aim();
 }
 addEventListener('resize', fit); fit();
